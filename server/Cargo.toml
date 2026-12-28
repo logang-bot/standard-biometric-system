@@ -1,0 +1,13 @@
+[package]
+name = "server"
+description = "Attendance server: receives punches, holds the business rules and owns the database"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "attendance-server"
+path = "src/main.rs"
+
+[dependencies]

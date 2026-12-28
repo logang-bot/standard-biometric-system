@@ -4,12 +4,12 @@ Each task is finished when what it says after "verify" has been done. Source fil
 
 ## 1. Repository and projects
 
-- [ ] 1.1 Set milestone 0 to **In progress** in docs/design.md §3; verify the text shows it
-- [ ] 1.2 Create the Cargo workspace with an empty `server` crate, and the `src-tauri` crate (Tauri 2, name *Asistencia*, identifier `bo.asistencia.escritorio`, no window in its configuration); verify `cargo build --workspace` succeeds
-- [ ] 1.3 Create the Vite + React + TypeScript (strict) app with `index.html` in `es-BO`, Tailwind CSS and shadcn/ui; verify `npm run build` succeeds
-- [ ] 1.4 Add Vitest with React Testing Library, and ESLint with the rules against text in components and against importing `@tauri-apps/*` outside `src/lib/platform.ts`; verify that a temporary file breaking each rule fails the linter, then remove it
-- [ ] 1.5 Add `scripts/test-all.mjs` as `npm test`: Rust tests, type check, linter, UI tests, script tests; verify it runs them all and names the one that fails when each is broken on purpose
-- [ ] 1.6 Add `scripts/ignored-files.test.mjs` with the paths that git must ignore and must not; verify it passes, and that removing the `server.toml` rule makes it fail and name the path
+- [x] 1.1 Set milestone 0 to **In progress** in docs/design.md §3; verify the text shows it
+- [x] 1.2 Create the Cargo workspace with an empty `server` crate, and the `src-tauri` crate (Tauri 2, name *Asistencia*, identifier `bo.asistencia.escritorio`, no window in its configuration); verify `cargo build --workspace` succeeds
+- [x] 1.3 Create the Vite + React + TypeScript (strict) app with `index.html` in `es-BO`, Tailwind CSS and shadcn/ui; verify `npm run build` succeeds
+- [x] 1.4 Add Vitest with React Testing Library, and ESLint with the rules against text in components and against importing `@tauri-apps/*` outside `src/lib/platform.ts`; verify that a temporary file breaking each rule fails the linter, then remove it
+- [x] 1.5 Add `scripts/test-all.mjs` as `npm test`: Rust tests, type check, linter, UI tests, script tests; verify it runs them all and names the one that fails when each is broken on purpose
+- [x] 1.6 Add `scripts/ignored-files.test.mjs` with the paths that git must ignore and must not; verify it passes, and that removing the `server.toml` rule makes it fail and name the path
 
 ## 2. Development database (`development-setup`)
 

@@ -59,8 +59,10 @@ url = "postgres://attendance:password@127.0.0.1:5433/attendance"
 listen = "127.0.0.1:8080"
 
 [logs]
-folder = ".dev-data/logs"
+folder = "logs"
 ```
+
+- A relative folder starts at the settings file, not at the current folder, which for a Windows service would be a system one.
 
 - In development the file is `.dev-data/server.toml`, written by the database script. Where an installed server keeps it is decided in `install-and-backups`.
 - `DatabaseUrl` is its own type. Its `Debug` and `Display` leave out the password, so it can't be logged by accident.
@@ -154,7 +156,7 @@ A state is always written as text as well as shown by its colour. Only the light
 - The data goes in `~/.local/share/attendance-dev/` on Linux and `%LOCALAPPDATA%\attendance-dev\` on Windows. It can't be in the project, because PostgreSQL refuses a data folder whose permissions it can't restrict, and the NTFS drive doesn't keep them.
 - It listens on `127.0.0.1:5433`, so it doesn't clash with a PostgreSQL already using 5432.
 - Unix sockets are turned off. Their default folder belongs to the system service on Arch, and the start would fail without administrator rights.
-- The password is random, made when the database is created, and written only to `.dev-data/server.toml`.
+- The password is random and made when the database is created. It is kept next to the database, in the home folder, and copied to `.dev-data/server.toml`. If `.dev-data` is deleted, or there is a second copy of the project, `db:start` writes the settings again.
 - PostgreSQL's programs are looked for in `PG_BIN`, then in the `PATH`, then in the usual folders of each system.
 - `db:delete` asks for confirmation, and only deletes a folder that this script created.
 - **Alternative:** Docker. Rejected: it isn't installed, and it is heavy on Windows for one database.

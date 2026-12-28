@@ -35,6 +35,7 @@ test('starts, keeps its data and password, stops and is deleted', async (t) => {
   const { url } = database
   const createdAt = statSync(path.join(database.data, 'PG_VERSION')).mtimeMs
   assert.equal(database.isRunning, true)
+  assert.match(database.version, /^\d+/)
 
   assert.equal(database.start(), false, 'a second start changes nothing')
   assert.equal(database.stop(), true)

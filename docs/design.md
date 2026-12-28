@@ -63,7 +63,7 @@ Status is **Planned**, **In progress** or **Built**. It is updated when an OpenS
 | F13 | **Installation** | Installers for Windows and Linux, and automatic start | 6 | Planned |
 | F14 | **Backups** | Automatic copies kept off the PC, and restore | 6 | Planned |
 
-**Milestone 0, the foundation** (status: Built on Linux; the checks on Windows are in [`pending-checks.md`](pending-checks.md)), comes before all of them. It adds no features: it creates the Tauri project, the server and the database connection that the rest is built on ([§13](#13-mapping-to-openspec)).
+**Milestone 0, the foundation** (status: Built. It passes every automatic check on Windows and Linux; the check by hand on Windows is in [`pending-checks.md`](pending-checks.md)), comes before all of them. It adds no features: it creates the Tauri project, the server and the database connection that the rest is built on ([§13](#13-mapping-to-openspec)).
 
 Milestone 1 includes a basic version of approving a terminal, because F1 needs it. F5 completes it.
 

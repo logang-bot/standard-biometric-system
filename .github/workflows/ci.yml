@@ -43,6 +43,10 @@ jobs:
       - name: Create and start the development database
         run: npm run db:start
 
+      - name: Say which PostgreSQL version was used
+        shell: bash
+        run: echo "::notice title=${{ matrix.os }}::$(npm run -s db:start)"
+
       - name: Every check
         run: npm test
 

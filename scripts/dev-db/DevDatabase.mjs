@@ -38,6 +38,11 @@ export class DevDatabase {
     return this.isCreated && this.#attempt('pg_ctl', ['-D', this.data, 'status']).status === 0
   }
 
+  /** For example, `18.7`. */
+  get version() {
+    return this.#run('pg_ctl', ['--version']).match(/\d+(\.\d+)*/)[0]
+  }
+
   /** Creates it if needed. Returns whether it was stopped before. */
   start() {
     if (!this.isCreated) this.#create()

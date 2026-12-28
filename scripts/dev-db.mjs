@@ -8,7 +8,8 @@ function start() {
   const database = devDatabase()
   const wasStopped = database.start()
   writeDevSettings(DEV_SETTINGS_FILE, database.url)
-  console.log(wasStopped ? 'Development database started.' : 'The development database was already running.')
+  const result = wasStopped ? 'Development database started' : 'The development database was already running'
+  console.log(`${result} (PostgreSQL ${database.version}).`)
 }
 
 function stop() {

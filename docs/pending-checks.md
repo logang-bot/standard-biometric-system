@@ -6,12 +6,13 @@ Last updated: 2026-12-28.
 
 ## 1. GitHub Actions (runs with every push to `main`)
 
-*`app-foundation` task 9.1. The workflow has never run, and nothing has been tested on Windows yet.*
+*`app-foundation` task 9.1. Passed on 2026-12-28, in the [first run](https://github.com/logang-bot/standard-biometric-system/actions/runs/52374849276).*
 
-- [ ] The run is green on Linux and on Windows.
-- [ ] Its log says which PostgreSQL version each one used, and `npm run db:start` worked with it.
-- [ ] PostgreSQL starts on Windows, where the runner is an administrator.
-- [ ] The run keeps `windows-programs`, with the server and the application.
+- [x] The run is green on Linux and on Windows.
+- [x] `npm run db:start` works with the PostgreSQL of each one.
+- [ ] The run says which PostgreSQL version each one used. The first run didn't; the workflow now has a step for it.
+- [x] PostgreSQL starts on Windows, where the runner is an administrator.
+- [x] The run keeps `windows-programs`, with the server and the application.
 
 ## 2. Windows PC
 

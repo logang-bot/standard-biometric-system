@@ -13,10 +13,10 @@ Each task is finished when what it says after "verify" has been done. Source fil
 
 ## 2. Development database (`development-setup`)
 
-- [ ] 2.1 Find PostgreSQL's programs (`PG_BIN`, `PATH`, usual folders of Windows and Linux); verify with script tests, including the message on how to install it when it isn't found
-- [ ] 2.2 Add `npm run db:start`: create the database outside the project with a random password, start it on `127.0.0.1:5433` without Unix sockets, and write `.dev-data/server.toml`; verify that it works without `sudo`, that a second run changes nothing, and that git doesn't show the settings file
-- [ ] 2.3 Add `npm run db:stop` and `npm run db:delete`, which asks first and only deletes a folder made by this script; verify that it refuses a folder without its mark
-- [ ] 2.4 Make `npm test` start the database when needed and pass its address to the Rust tests; verify `npm test` works right after `npm run db:stop`
+- [x] 2.1 Find PostgreSQL's programs (`PG_BIN`, `PATH`, usual folders of Windows and Linux); verify with script tests, including the message on how to install it when it isn't found
+- [x] 2.2 Add `npm run db:start`: create the database outside the project with a random password, start it on `127.0.0.1:5433` without Unix sockets, and write `.dev-data/server.toml`; verify that it works without `sudo`, that a second run changes nothing, and that git doesn't show the settings file
+- [x] 2.3 Add `npm run db:stop` and `npm run db:delete`, which asks first and only deletes a folder made by this script; verify that it refuses a folder without its mark
+- [x] 2.4 Make `npm test` start the database when needed and pass its address to the Rust tests; verify `npm test` works right after `npm run db:stop`
 
 ## 3. Server settings and log (`server-api`)
 

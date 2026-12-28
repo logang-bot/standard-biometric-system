@@ -12,7 +12,10 @@
     "tauri": "tauri",
     "lint": "eslint .",
     "test": "node scripts/test-all.mjs",
-    "test:web": "vitest run"
+    "test:web": "vitest run",
+    "db:start": "node scripts/dev-db.mjs start",
+    "db:stop": "node scripts/dev-db.mjs stop",
+    "db:delete": "node scripts/dev-db.mjs delete"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",

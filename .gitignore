@@ -1,0 +1,55 @@
+# Rust
+target/
+
+# Node and the UI build
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Tauri: generated on every build
+src-tauri/gen/
+
+# Installers and build outputs, in case they are copied out of target/
+*.exe
+*.msi
+*.msix
+*.deb
+*.rpm
+*.AppImage
+*.dmg
+*.pdb
+
+# Local settings and passwords. Files named *.example.* are committed instead
+.env
+.env.*
+!.env.example
+server.toml
+
+# Certificates and private keys
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Local data. Real attendance data is personal and never belongs here:
+# database copies, recorded terminal messages, exported reports
+.dev-data/
+*.dump
+*.backup
+*.sql.gz
+
+# Logs
+*.log
+
+# Editors and operating systems
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Personal Claude Code settings
+.claude/settings.local.json

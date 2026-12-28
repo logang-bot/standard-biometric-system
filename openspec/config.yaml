@@ -1,0 +1,41 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  Source of truth for product decisions: docs/design.md. Read the sections
+  relevant to the change before writing artifacts; if a change departs from
+  it, say so explicitly in the proposal.
+  Write all OpenSpec artifacts in English. All user-facing UI text is Spanish
+  only (es-BO) and lives in a single strings file.
+  The server is the only component that touches the database, and all business
+  rules live in it. The UI only talks to it over HTTP and live events, so that
+  it can move to a dedicated server or a web page without being rewritten.
+  Punches and corrections are never changed or deleted. Nothing else is ever
+  hard-deleted: deactivate, void or end it instead.
+  Never store or log fingerprints, faces or any other biometric data.
+  Rules that affect pay (tolerance, overtime, nights, holidays) are dated
+  settings confirmed by the company, never fixed in code or assumed.
+  Everything known about the ZKTeco protocol comes from unofficial sources.
+  Mark what hasn't been tested on a real terminal as unverified.
+  Designs and tasks must cover Windows and Linux.
+  Out of scope unless a change says otherwise: payroll, several companies,
+  terminals of other brands, access control, a mobile app.
+
+rules:
+  proposal:
+    - Cite the docs/design.md sections and the features (F1, F2...) the change implements.
+    - State what is out of scope for this change.
+    - List the open questions of docs/design.md section 12 that the change depends on, and whether they are answered.
+  specs:
+    - Every requirement has at least one scenario, including edge cases where relevant (repeated punches, outages, unknown numbers, shifts past midnight, closed months).
+  tasks:
+    - Every server business rule gets a Rust test task; every UI flow gets a frontend test task.
+    - The first task sets the change's features to In progress in the docs/design.md section 3 table.
+
+operations:
+  apply:
+    guidance:
+      - Run the Rust and frontend test suites before marking tasks complete.
+  archive:
+    guidance:
+      - Set the change's features to Built in the docs/design.md section 3 table, and update any decision that changed while building.

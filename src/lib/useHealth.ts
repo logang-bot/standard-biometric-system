@@ -23,10 +23,13 @@ export function followHealth(client: EventClient, api: Api, update: Update): () 
   })
   const stopReloads = client.onReloadNeeded(() => {
     const asked = (newest += 1)
-    const use = (health: Health) => asked === newest && update(() => health)
-    api.get<Health>('/api/health').then(use, ignoreUntilTheNextEvent)
+    loadHealth(api, (health) => asked === newest && update(() => health))
   })
   return () => [stopEvents, stopReloads].forEach((stop) => stop())
+}
+
+function loadHealth(api: Api, use: (health: Health) => void): void {
+  api.get<Health>('/api/health').then(use, ignoreUntilTheNextEvent)
 }
 
 const ignoreUntilTheNextEvent = () => {}

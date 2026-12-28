@@ -41,9 +41,7 @@ pub fn router(state: ApiState) -> Router {
 /// The API plus other routes, which get the same access rules and errors.
 pub fn router_with(others: Router<ApiState>, state: ApiState) -> Router {
     let cors = access::cors(&state.allowed_origins);
-    Router::new()
-        .route("/api/health", get(health::health))
-        .route("/api/events", get(events_ws::events))
+    endpoints()
         .merge(others)
         .fallback(error::not_found)
         .method_not_allowed_fallback(error::not_found)
@@ -51,6 +49,12 @@ pub fn router_with(others: Router<ApiState>, state: ApiState) -> Router {
         .layer(cors)
         .layer(middleware::from_fn(log_request))
         .with_state(state)
+}
+
+fn endpoints() -> Router<ApiState> {
+    Router::new()
+        .route("/api/health", get(health::health))
+        .route("/api/events", get(events_ws::events))
 }
 
 /// Leaves out the query, which later can have personal data.

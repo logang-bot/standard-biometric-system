@@ -48,14 +48,13 @@ pub async fn start(settings: Settings) -> Result<RunningServer, CannotListen> {
     let address = settings.api.listen.socket_address();
     let listener = TcpListener::bind(address).await.map_err(|cause| CannotListen { address, cause })?;
     let events = EventBus::new(KEPT_FOR_EACH_CLIENT);
-    let config = DatabaseConfig {
-        url: settings.database.url,
-        migrations: &MIGRATIONS,
-        timing: Timing::default(),
-    };
-    let database = Database::connect(config, events.clone());
+    let database = Database::connect(database_config(settings), events.clone());
     let api = api::router(api_state(database.clone(), events));
     Ok(serve(listener, api, database))
+}
+
+fn database_config(settings: Settings) -> DatabaseConfig {
+    DatabaseConfig { url: settings.database.url, migrations: &MIGRATIONS, timing: Timing::default() }
 }
 
 fn api_state(database: Database, events: EventBus) -> ApiState {

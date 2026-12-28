@@ -57,20 +57,20 @@ Each task is finished when what it says after "verify" has been done. Source fil
 - [x] 8.3 Bring `api.ts`, `events.ts` and `ConnectionProvider.tsx` from the restaurant app, with their tests; verify the tests pass: reconnecting, growing waits up to 10 seconds, and loading again after `resync`
 - [x] 8.4 Add `systemStatus.ts`; verify with UI tests every combination of connection and database state, including *Desconocido*
 - [x] 8.5 Build the header, the status screen and the settings error screen; verify with UI tests each state and its help, and that a change arrives without reloading
-- [ ] 8.6 Turn off transitions with reduced motion; verify with a UI test that the rule exists, and by hand with the system's setting
+- [x] 8.6 Turn off transitions with reduced motion; verify with a UI test that the rule exists, and by hand with the system's setting
 
 ## 9. Starting everything, CI and README (`development-setup`)
 
 - [ ] 9.1 Add the GitHub Actions workflow for Windows and Linux: database, `npm ci`, `npm test`, and building the app without installers; verify both pass once the branch is on GitHub, **which needs your permission to push**
 - [x] 9.2 Add `npm start`; verify that database, server and app start, that closing the window stops all three, and that a database that was already running stays running
-- [ ] 9.3 Write `README.md`: what to install on each system, the commands, where the settings and logs are, and the fix for a blank window; verify by following it from a clean copy on Linux
+- [x] 9.3 Write `README.md`: what to install on each system, the commands, where the settings and logs are, and the fix for a blank window; verify by following it from a clean copy on Linux
 
 ## 10. Final check
 
-- [ ] 10.1 On Linux, with everything running: stop PostgreSQL and start it again, then stop the server and start it again; verify that the window shows each change by itself within 10 seconds, and that closing the window leaves the server running
+- [x] 10.1 On Linux, with everything running: stop PostgreSQL and start it again, then stop the server and start it again; verify that the window shows each change by itself within 10 seconds, and that closing the window leaves the server running
 - [ ] 10.2 On Windows: repeat 10.1 with the app built by CI; verify the same results. **This needs someone with a Windows PC**
-- [ ] 10.3 In a clean copy, install, build and run everything; verify `git status` shows nothing new
-- [ ] 10.4 Run `npm test` and `openspec validate app-foundation --strict`; verify both pass
+- [x] 10.3 In a clean copy, install, build and run everything; verify `git status` shows nothing new
+- [x] 10.4 Run `npm test` and `openspec validate app-foundation --strict`; verify both pass
 
 ## Workflow follow-up
 

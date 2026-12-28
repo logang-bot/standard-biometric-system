@@ -34,14 +34,15 @@ server/
   src/startup.rs              opens the API, then connects to the database
   src/logging.rs
   src/settings/{mod,database_url,api_address}.rs
-  src/database/{mod,state,connector,migrations}.rs
+  src/database/{mod,connector,migrations,problem,status,timing}.rs
   src/events/{mod,envelope}.rs
-  src/api/{mod,health,events_ws,origins,error}.rs
-  tests/
+  src/api/{mod,access,error,events_ws,health}.rs
+  tests/server/               one test program, so that it builds quickly
+shared/server-codes.json      codes that the server and the UI must agree on
 src-tauri/src/{main,app_settings}.rs
 src/
-  lib/{backend,api,events,platform,systemStatus}.ts
-  components/{Header,ConnectionProvider,SystemStatus,StatusRow,SettingsError}.tsx
+  lib/{api,backend,events,systemStatus,useHealth}.ts
+  components/{Header,ConnectionProvider,SystemStatus,StatusRow,StateText,SettingsError}.tsx
   components/ui/              shadcn/ui
   strings/es.ts
 scripts/                      Node scripts, the same on Windows and Linux
@@ -118,7 +119,7 @@ Taken from the restaurant's `events.rs` and `events_ws.rs`: a broadcast channel 
 
 ### 8. UI
 
-- `platform.ts` is the only file that may import `@tauri-apps/*`. ESLint's `no-restricted-imports` enforces it.
+- `src/lib/platform.ts` is the only file that may import `@tauri-apps/*`, and ESLint enforces it. This change needs nothing from Tauri in the page, so the file is created when something does.
 - `events.ts` and `ConnectionProvider.tsx` come from the restaurant app almost unchanged. `api.ts` comes without its PIN parts.
 - `systemStatus.ts` turns the connection and the database's state into what the screen shows, so that logic is tested without rendering.
 

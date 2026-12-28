@@ -33,6 +33,13 @@ async fn client(server: &RunningServer) -> Client {
     client_from(server, "tauri://localhost").await.unwrap()
 }
 
+/// A client that already got its `hello`.
+async fn greeted_client(server: &RunningServer) -> Client {
+    let mut client = client(server).await;
+    assert_eq!(next_event(&mut client).await["type"], "hello");
+    client
+}
+
 async fn next(client: &mut Client) -> Message {
     let waiting = tokio::time::timeout(Duration::from_secs(5), client.next());
     waiting.await.expect("no message arrived").unwrap().unwrap()
@@ -66,32 +73,33 @@ async fn another_web_page_is_refused() {
 }
 
 #[tokio::test]
-async fn every_client_gets_the_events_in_order_and_a_late_one_only_the_new() {
+async fn every_client_gets_the_events_in_order() {
     let state = without_database().await;
     let server = open(&state).await;
-    let mut early = [client(&server).await, client(&server).await];
-    for client in &mut early {
-        assert_eq!(next_event(client).await["type"], "hello");
-    }
+    let mut clients = [greeted_client(&server).await, greeted_client(&server).await];
     state.events.publish("first", json!({ "n": 1 }));
     state.events.publish("second", json!({ "n": 2 }));
-    for client in &mut early {
+    for client in &mut clients {
         assert_eq!(next_event(client).await, json!({ "seq": 1, "type": "first", "data": { "n": 1 } }));
         assert_eq!(next_event(client).await, json!({ "seq": 2, "type": "second", "data": { "n": 2 } }));
     }
+}
 
-    let mut late = client(&server).await;
-    assert_eq!(next_event(&mut late).await["type"], "hello");
-    state.events.publish("third", json!({}));
-    assert_eq!(next_event(&mut late).await["type"], "third");
+#[tokio::test]
+async fn a_late_client_only_gets_the_new_events() {
+    let state = without_database().await;
+    let server = open(&state).await;
+    state.events.publish("early", json!({}));
+    let mut late = greeted_client(&server).await;
+    state.events.publish("new", json!({}));
+    assert_eq!(next_event(&mut late).await["type"], "new");
 }
 
 #[tokio::test]
 async fn a_client_that_falls_behind_gets_resync_and_only_later_events() {
     let state = ApiState { events: EventBus::new(4), ..without_database().await };
     let server = open(&state).await;
-    let mut slow = client(&server).await;
-    assert_eq!(next_event(&mut slow).await["type"], "hello");
+    let mut slow = greeted_client(&server).await;
 
     (0..50).for_each(|n| state.events.publish("many", json!({ "n": n })));
     let resync = next_event(&mut slow).await;
@@ -114,13 +122,16 @@ async fn each_change_of_the_database_is_an_event(_: PgPoolOptions, options: PgCo
     let events = EventBus::new(16);
     let database = Database::connect(config(relay.options(&options), &MIGRATIONS), events.clone());
     reaches(&database, DatabaseState::Connected).await;
-    let mut client = client(&open(&ApiState { events, ..api_state(database) }).await).await;
-    assert_eq!(next_event(&mut client).await["data"]["database"]["state"], "connected");
+    let mut client = greeted_client(&open(&ApiState { events, ..api_state(database) }).await).await;
 
     relay.cut().await;
-    let lost = next_event(&mut client).await;
-    assert_eq!((&lost["type"], &lost["data"]), (&json!("database.changed"), &json!({ "state": "unavailable" })));
+    assert_eq!(next_change(&mut client).await, json!({ "state": "unavailable" }));
     relay.restore().await;
-    let back = next_event(&mut client).await;
-    assert_eq!(back["data"], json!({ "state": "connected", "schemaVersion": 1 }));
+    assert_eq!(next_change(&mut client).await, json!({ "state": "connected", "schemaVersion": 1 }));
+}
+
+async fn next_change(client: &mut Client) -> Value {
+    let event = next_event(client).await;
+    assert_eq!(event["type"], "database.changed");
+    event["data"].clone()
 }

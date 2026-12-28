@@ -6,7 +6,7 @@ use axum::Router;
 use axum::routing::get;
 use server::api::router_with;
 use server::settings::Settings;
-use server::startup::{serve, start};
+use server::startup::{RunningServer, serve, start};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::process::Command;
@@ -35,15 +35,8 @@ fn text_of(output: &Output) -> String {
 
 #[tokio::test]
 async fn a_request_in_progress_is_answered_before_stopping() {
-    let slow = get(|| async {
-        tokio::time::sleep(Duration::from_millis(300)).await;
-        "finished"
-    });
-    let database = unreachable_database();
-    let api = router_with(Router::new().route("/api/slow", slow), api_state(database.clone()));
-    let server = serve(TcpListener::bind("127.0.0.1:0").await.unwrap(), api, database);
+    let server = slow_server().await;
     let address = server.address;
-
     let mut request = TcpStream::connect(address).await.unwrap();
     request.write_all(b"GET /api/slow HTTP/1.1\r\nhost: localhost\r\nconnection: close\r\n\r\n").await.unwrap();
     tokio::time::sleep(Duration::from_millis(100)).await;
@@ -53,6 +46,17 @@ async fn a_request_in_progress_is_answered_before_stopping() {
     request.read_to_string(&mut answer).await.unwrap();
     assert!(answer.starts_with("HTTP/1.1 200") && answer.ends_with("finished"), "{answer}");
     assert!(TcpStream::connect(address).await.is_err(), "it still accepts connections");
+}
+
+/// Takes 300 ms to answer `/api/slow`.
+async fn slow_server() -> RunningServer {
+    let slow = get(|| async {
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        "finished"
+    });
+    let database = unreachable_database();
+    let api = router_with(Router::new().route("/api/slow", slow), api_state(database.clone()));
+    serve(TcpListener::bind("127.0.0.1:0").await.unwrap(), api, database)
 }
 
 #[tokio::test]
@@ -76,15 +80,19 @@ async fn the_program_fails_without_its_settings() {
 #[tokio::test]
 async fn the_program_ends_well_when_the_system_stops_it() {
     let folder = tempfile::tempdir().unwrap();
-    let running = program(&write_settings(folder.path(), "127.0.0.1:0")).spawn().unwrap();
-    tokio::time::sleep(Duration::from_millis(500)).await;
-    let id = running.id().unwrap().to_string();
-    Command::new("kill").args(["-TERM", &id]).status().await.unwrap();
-
-    let output = running.wait_with_output().await.unwrap();
+    let output = output_after_terminating(program(&write_settings(folder.path(), "127.0.0.1:0"))).await;
     let text = text_of(&output);
     assert_eq!(output.status.code(), Some(0), "{text}");
     assert!(text.contains("the API is listening") && text.contains("stopped"), "{text}");
     assert!(!text.contains("s3cr3t-word"), "{text}");
     assert_eq!(std::fs::read_dir(folder.path().join("logs")).unwrap().count(), 1);
+}
+
+#[cfg(unix)]
+async fn output_after_terminating(mut program: Command) -> Output {
+    let running = program.spawn().unwrap();
+    tokio::time::sleep(Duration::from_millis(500)).await;
+    let id = running.id().unwrap().to_string();
+    Command::new("kill").args(["-TERM", &id]).status().await.unwrap();
+    running.wait_with_output().await.unwrap()
 }

@@ -3,6 +3,7 @@
 Receives the clock-ins of a ZKTeco terminal and turns them into worked hours, lateness and absences. It runs on **Windows and Linux**.
 
 - Product design and the state of each feature: [`docs/design.md`](docs/design.md)
+- Checks still to do by hand: [`docs/pending-checks.md`](docs/pending-checks.md)
 - Visual style: [`DESIGN.md`](DESIGN.md)
 - Planned and finished changes: [`openspec/`](openspec/)
 

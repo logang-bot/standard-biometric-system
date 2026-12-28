@@ -75,3 +75,4 @@ Each task is finished when what it says after "verify" has been done. Source fil
 ## Workflow follow-up
 
 - When archiving, set milestone 0 to **Built** in docs/design.md §3.
+- Archived with 7.2, 9.1 and 10.2 open. They continue in docs/pending-checks.md.

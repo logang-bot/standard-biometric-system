@@ -63,7 +63,7 @@ Status is **Planned**, **In progress** or **Built**. It is updated when an OpenS
 | F13 | **Installation** | Installers for Windows and Linux, and automatic start | 6 | Planned |
 | F14 | **Backups** | Automatic copies kept off the PC, and restore | 6 | Planned |
 
-**Milestone 0, the foundation** (status: In progress), comes before all of them. It adds no features: it creates the Tauri project, the server and the database connection that the rest is built on ([§13](#13-mapping-to-openspec)).
+**Milestone 0, the foundation** (status: Built on Linux; the checks on Windows are in [`pending-checks.md`](pending-checks.md)), comes before all of them. It adds no features: it creates the Tauri project, the server and the database connection that the rest is built on ([§13](#13-mapping-to-openspec)).
 
 Milestone 1 includes a basic version of approving a terminal, because F1 needs it. F5 completes it.
 
@@ -302,17 +302,18 @@ ZKTeco ─push─▶│ attendance-server ──▶ PostgreSQL        │
 
 - **The server is a background service, separate from the app.** If the app saved the punches, nothing would be recorded while its window was closed.
 - **PostgreSQL** was chosen because it handles several users at once and can move to another machine unchanged.
-- The API listens on `127.0.0.1:8080`, so only this PC can reach it. The terminal's port, `8081`, is open to the local network and answers only `/iclock/*`.
+- **The server starts even if PostgreSQL isn't ready**, and keeps trying. When the PC boots, the database can take longer than the server.
+- The API listens on `127.0.0.1:8080`, so only this PC can reach it. The server refuses to start with an address that other PCs could reach. It also refuses web pages other than the application's own, including one that makes its domain point to this PC. The terminal's port, `8081`, is open to the local network and answers only `/iclock/*`.
 - Runs on **Windows and Linux**, because the PC's system isn't known yet.
 - All user-facing text is Spanish (es-BO) and lives in `src/strings/es.ts`.
 
 ### 10.2 Moving to a dedicated server
 1. Install the service and PostgreSQL on the new machine and restore a backup.
-2. Turn on HTTPS and let the API accept connections from the network.
+2. Turn on HTTPS and let the API accept connections from the network. Both the server and the app refuse this today, on purpose.
 3. Point the terminal at the new address.
 4. Install the Tauri app on each PC and enter the server's address.
 
-No business code changes. This works because users log in with their own account from milestone 2, and the server's address is a setting from the start.
+No business rules change. This works because users log in with their own account from milestone 2, and the server's address is a setting from the start.
 
 ### 10.3 Adding a web page
 The server can serve the same UI to a browser. TypeScript helps, but what makes it possible is that **the UI only talks to the server over HTTP**. To keep it that way, only `src/lib/platform.ts` may use Tauri, and the linter rejects it anywhere else. HTTPS is required first, as in §10.2.

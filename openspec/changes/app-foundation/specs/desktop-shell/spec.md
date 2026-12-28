@@ -1,0 +1,92 @@
+# Spec Delta
+
+## Purpose
+
+The desktop application people open to use the attendance system: one window on Windows or Linux that finds the server and always shows whether the system is working.
+
+## ADDED Requirements
+
+### Requirement: Supported platforms
+The application SHALL run on Windows and on Linux with the same behavior. A requirement SHALL NOT depend on something only one of them has, unless it states the alternative for the other.
+
+#### Scenario: Launch on Windows
+- **WHEN** the application is launched on Windows with the server running
+- **THEN** its window opens and shows *Servidor: Conectado*
+
+#### Scenario: Launch on Linux
+- **WHEN** the application is launched on Linux with the server running
+- **THEN** its window opens and shows *Servidor: Conectado*
+
+### Requirement: One running copy
+Only one copy of the application SHALL run at a time for each user of the PC. Launching it again SHALL bring the open window to the front.
+
+#### Scenario: Second launch
+- **GIVEN** the application is running and minimized
+- **WHEN** the user launches it again
+- **THEN** no second copy starts, and the existing window is restored and focused
+
+### Requirement: Independent of the server
+The application SHALL open whether or not the server is running, and closing it SHALL NOT stop the server.
+
+#### Scenario: Server not running
+- **GIVEN** the server is stopped
+- **WHEN** the user opens the application
+- **THEN** the window opens and shows *Servidor: Sin conexión, reintentando…*
+
+#### Scenario: Closing the application
+- **GIVEN** the application and the server are running
+- **WHEN** the user closes the application
+- **THEN** the server keeps running and answering requests
+
+### Requirement: Server address setting
+The application SHALL read the server's address from its own settings file, and SHALL use `http://127.0.0.1:8080` when there is none. In this version only an address of the same PC SHALL be accepted.
+
+#### Scenario: No settings file
+- **WHEN** the application starts without a settings file
+- **THEN** it connects to `http://127.0.0.1:8080`
+
+#### Scenario: Another port
+- **GIVEN** the settings file has the address `http://127.0.0.1:9000`
+- **WHEN** the application starts
+- **THEN** it connects to that address
+
+#### Scenario: Address that can't be used
+- **GIVEN** the settings file is damaged, or its address is not valid or belongs to another PC
+- **WHEN** the application starts
+- **THEN** the window shows a Spanish message that names the settings file and says what is wrong with it
+
+### Requirement: System status screen
+The window SHALL show the state of the server and of the database as text, and SHALL update both without the user doing anything. While the server can't be reached, the database SHALL be shown as *Desconocido*.
+
+#### Scenario: Everything works
+- **WHEN** the server is reachable and connected to the database
+- **THEN** the window shows *Servidor: Conectado* and *Base de datos: Conectada*
+
+#### Scenario: Database stops
+- **GIVEN** both are shown as connected
+- **WHEN** the database stops
+- **THEN** within 10 seconds the window shows *Base de datos: Sin conexión, reintentando…* while the server is still shown as connected
+
+#### Scenario: Server stops and returns
+- **GIVEN** both are shown as connected
+- **WHEN** the server stops and later starts again
+- **THEN** the window shows *Servidor: Sin conexión, reintentando…* and *Base de datos: Desconocido*, and then both as connected again
+
+### Requirement: Help for each problem
+For every state other than connected, the status screen SHALL say in Spanish what is happening and what the user can do.
+
+#### Scenario: Server not reachable
+- **WHEN** the server can't be reached
+- **THEN** the screen explains that the attendance service isn't answering and that it must be started
+
+#### Scenario: Database from a newer version
+- **WHEN** the server reports that the database was created by a newer version
+- **THEN** the screen says that the server must be updated, and that no data was changed
+
+### Requirement: Reduced motion
+When the operating system asks for reduced motion, the application SHALL show no animations or transitions.
+
+#### Scenario: Reduced motion on
+- **GIVEN** the operating system's reduced motion setting is on
+- **WHEN** a state changes on the screen
+- **THEN** the change appears at once, without a transition

@@ -4,7 +4,7 @@ Receives the clock-ins of a ZKTeco terminal and turns them into worked hours, la
 
 - Product design and the state of each feature: [`docs/design.md`](docs/design.md)
 - Checks still to do by hand: [`docs/pending-checks.md`](docs/pending-checks.md)
-- Visual style: [`DESIGN.md`](DESIGN.md)
+- Design, source of truth: the project in Claude, with its [design system](https://claude.ai/artifact/FwRjBx7aEoiWvaTmuw2Ha4) and its [screens](https://claude.ai/artifact/CsFEZ1Xa13eBkF5vBZVETb). [`DESIGN.md`](DESIGN.md) is its copy here
 - Planned and finished changes: [`openspec/`](openspec/)
 
 ## How it fits together

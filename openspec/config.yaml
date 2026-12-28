@@ -5,6 +5,10 @@ context: |
   Source of truth for product decisions: docs/design.md. Read the sections
   relevant to the change before writing artifacts; if a change departs from
   it, say so explicitly in the proposal.
+  Source of truth for the visual design (style, components and screens): the
+  design project in Claude. Design system: https://claude.ai/artifact/FwRjBx7aEoiWvaTmuw2Ha4
+  Screens: https://claude.ai/artifact/CsFEZ1Xa13eBkF5vBZVETb
+  DESIGN.md is its copy in the repository. If they differ, Claude is right.
   Write all OpenSpec artifacts in English. All user-facing UI text is Spanish
   only (es-BO) and lives in a single strings file.
   The server is the only component that touches the database, and all business
@@ -26,16 +30,19 @@ rules:
     - Cite the docs/design.md sections and the features (F1, F2...) the change implements.
     - State what is out of scope for this change.
     - List the open questions of docs/design.md section 12 that the change depends on, and whether they are answered.
+    - If the change has screens, name the screens of the Claude design project that it implements.
   specs:
     - Every requirement has at least one scenario, including edge cases where relevant (repeated punches, outages, unknown numbers, shifts past midnight, closed months).
   tasks:
     - Every server business rule gets a Rust test task; every UI flow gets a frontend test task.
     - The first task sets the change's features to In progress in the docs/design.md section 3 table.
+    - If the change has screens that aren't in the Claude design project yet, a task to draw them there comes before the UI tasks. It doesn't wait for the user's approval.
 
 operations:
   apply:
     guidance:
       - Run the Rust and frontend test suites before marking tasks complete.
+      - Before writing UI, read the live design system and screens in Claude. The user edits them by hand, so an earlier copy may be old. Bring DESIGN.md up to date with them before the code.
   archive:
     guidance:
       - Set the change's features to Built in the docs/design.md section 3 table, and update any decision that changed while building.

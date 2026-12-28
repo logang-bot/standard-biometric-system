@@ -15,6 +15,17 @@ The look of the attendance app. It takes **Nítido**, the style of the restauran
 | Icons | Lucide |
 | Images | None |
 
+## Where it is designed
+
+**The source of truth for the design is the project in Claude.** The style and the screens are decided there before they are coded:
+
+- [Asistencia design system](https://claude.ai/artifact/FwRjBx7aEoiWvaTmuw2Ha4): colours, type, spacing and components.
+- [Asistencia screens](https://claude.ai/artifact/CsFEZ1Xa13eBkF5vBZVETb): every screen in all its states.
+
+This file is the copy of those decisions in the repository. If the two differ, the project in Claude is right and this file is corrected.
+
+A change made there never reaches the app by itself: this file is updated first, and then `src/index.css` and the components follow it. Both links are private to their owner. A token or component marked *Proposed, not in the app yet* exists only there.
+
 ## Audience and goal
 
 HR staff and managers at an office PC, all in Spanish (es-BO). They look for who is late, absent or has a missing punch, and they correct and export it.

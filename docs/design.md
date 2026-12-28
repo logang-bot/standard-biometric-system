@@ -65,6 +65,8 @@ Status is **Planned**, **In progress** or **Built**. It is updated when an OpenS
 
 **Milestone 0, the foundation** (status: Built. It passes every automatic check on Windows and Linux; the check by hand on Windows is in [`pending-checks.md`](pending-checks.md)), comes before all of them. It adds no features: it creates the Tauri project, the server and the database connection that the rest is built on ([§13](#13-mapping-to-openspec)).
 
+**The design project in Claude** (status: In progress) comes between milestones 0 and 1. It adds no features either: the style, the components and the screens are decided there before they are coded ([§10.5](#105-visual-design)).
+
 Milestone 1 includes a basic version of approving a terminal, because F1 needs it. F5 completes it.
 
 **Two limits on use**
@@ -326,6 +328,13 @@ The server can serve the same UI to a browser. TypeScript helps, but what makes 
 | Everything inside the Tauri app, as in the restaurant system | Nothing receives punches while the window is closed, and moving to a server would mean taking it apart |
 | Server and web page, without Tauri | The company wants a desktop app now. §10.3 keeps this possible |
 
+### 10.5 Visual design
+**The source of truth for the design is the project in Claude:** the [design system](https://claude.ai/artifact/FwRjBx7aEoiWvaTmuw2Ha4) and the [screens](https://claude.ai/artifact/CsFEZ1Xa13eBkF5vBZVETb). The style, the components and the screens are decided there, and coded afterwards. [`DESIGN.md`](../DESIGN.md#where-it-is-designed) is the copy of those decisions in the repository.
+
+- **Before the code:** a milestone's screens are drawn there in all their states, with invented data. The code doesn't wait for an approval: if a screen changes there later, the app follows in a normal change.
+- **Back to the app:** a change made in Claude never reaches the app by itself. `DESIGN.md` is updated first. Then `src/index.css` and the components follow it, inside a normal OpenSpec change.
+- **Only drawings:** they show how the app looks. How it behaves is in this document and in the specs.
+
 ## 11. Legal requirements
 
 From the regulation approved by [RM 1443/23](https://bolivia.infoleyes.com/norma/8210/reglamento-para-la-autorizacio-n-de-sistemas-de-control-de-asistencia-en-la-jornada-laboral-rascajl-rm-1443-23), in its original text of September 2023. **The company should check for later amendments.** This is a reading of the text, not legal advice.
@@ -384,6 +393,9 @@ Get the answers in writing, for the exact model and firmware:
    - A first window that shows whether the server and the database are connected, and says what to do if they aren't.
    - A script that creates, starts and stops the development database.
    - The Spanish strings file, the test setup, and CI on Windows and Linux.
+
+**Then the design project in Claude** *(not an OpenSpec change: it touches no app code)*: a design system with the colours, type and spacing of `DESIGN.md` and the shared components, and a canvas with the screens of `live-punches` in all their states. `live-punches` doesn't wait for them to be approved. Every later proposal with screens draws them there first ([§10.5](#105-visual-design)).
+
 1. `live-punches` (F1): the terminals and punches tables, the ZKTeco receiver, the simulator, and a screen with the punches and the terminal's status.
 2. `users-and-access` (F2, F3): first-time setup, login, roles, recovery code, activity history.
 3. `employees-and-terminals` (F4, F5, F6): employees and their numbers, terminals with their authorisation, unassigned punches. Needs the real terminal.
@@ -394,3 +406,5 @@ Get the answers in writing, for the exact model and firmware:
 **Later, without a set order:** dedicated server, web page, employees viewing their own hours.
 
 *(Changed 2026-12-28)* `app-foundation` was split out of `live-punches`, so that the project setup is reviewed on its own.
+
+*(Changed 2026-12-28)* The design project in Claude was added before `live-punches`. It has no number, so that the milestones keep theirs.

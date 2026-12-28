@@ -81,3 +81,17 @@ async fn the_details_of_an_unexpected_failure_only_go_to_the_log() {
     assert!(log.text().contains("SELECT * FROM /etc/people"), "{}", log.text());
     assert!(log.text().contains("/api/fails") && !log.text().contains("Ana"), "{}", log.text());
 }
+
+#[test]
+fn the_application_knows_every_code() {
+    let shared: serde_json::Value = serde_json::from_str(include_str!("../../../shared/server-codes.json")).unwrap();
+    assert_eq!(shared["errors"], json!(ApiError::CODES));
+    let states = [
+        DatabaseState::Connecting,
+        DatabaseState::Connected,
+        DatabaseState::Unavailable,
+        DatabaseState::TooNew,
+        DatabaseState::MigrationFailed,
+    ];
+    assert_eq!(shared["databaseStates"], json!(states));
+}

@@ -1,0 +1,4 @@
+{
+  "errors": ["forbidden_origin", "not_found", "bad_request", "database_unavailable", "internal"],
+  "databaseStates": ["connecting", "connected", "unavailable", "too_new", "migration_failed"]
+}

@@ -15,7 +15,9 @@
     "test:web": "vitest run",
     "db:start": "node scripts/dev-db.mjs start",
     "db:stop": "node scripts/dev-db.mjs stop",
-    "db:delete": "node scripts/dev-db.mjs delete"
+    "db:delete": "node scripts/dev-db.mjs delete",
+    "start": "node scripts/start.mjs",
+    "dev:server": "cargo run --bin attendance-server -- --config .dev-data/server.toml"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",

@@ -46,17 +46,17 @@ Each task is finished when what it says after "verify" has been done. Source fil
 
 ## 7. Desktop app (`desktop-shell`)
 
-- [ ] 7.1 Read the server's address from `settings.json`, or use the default; verify with Rust tests: no file, another port, damaged file, and the address of another PC
+- [x] 7.1 Read the server's address from `settings.json`, or use the default; verify with Rust tests: no file, another port, damaged file, and the address of another PC
 - [ ] 7.2 Open the window with that address, or with the settings error, and add the single-instance plugin; verify by hand on Linux that a second launch focuses the minimized window
 - [ ] 7.3 Restrict the window's connections to `127.0.0.1`; verify by hand that the window reaches the server and a request to another address is blocked
 
 ## 8. Screen (`desktop-shell`, `localization`, `live-events`)
 
-- [ ] 8.1 Write `DESIGN.md` with the style in design.md §8, and put its tokens in `src/index.css`; verify with a UI test that texts have a contrast of at least 4.5:1
-- [ ] 8.2 Write `src/strings/es.ts` with the states, the help for each one and the error texts; verify with a UI test that every server code and state has a text, and that an unknown code gives the general one
-- [ ] 8.3 Bring `api.ts`, `events.ts` and `ConnectionProvider.tsx` from the restaurant app, with their tests; verify the tests pass: reconnecting, growing waits up to 10 seconds, and loading again after `resync`
-- [ ] 8.4 Add `systemStatus.ts`; verify with UI tests every combination of connection and database state, including *Desconocido*
-- [ ] 8.5 Build the header, the status screen and the settings error screen; verify with UI tests each state and its help, and that a change arrives without reloading
+- [x] 8.1 Write `DESIGN.md` with the style in design.md §8, and put its tokens in `src/index.css`; verify with a UI test that texts have a contrast of at least 4.5:1
+- [x] 8.2 Write `src/strings/es.ts` with the states, the help for each one and the error texts; verify with a UI test that every server code and state has a text, and that an unknown code gives the general one
+- [x] 8.3 Bring `api.ts`, `events.ts` and `ConnectionProvider.tsx` from the restaurant app, with their tests; verify the tests pass: reconnecting, growing waits up to 10 seconds, and loading again after `resync`
+- [x] 8.4 Add `systemStatus.ts`; verify with UI tests every combination of connection and database state, including *Desconocido*
+- [x] 8.5 Build the header, the status screen and the settings error screen; verify with UI tests each state and its help, and that a change arrives without reloading
 - [ ] 8.6 Turn off transitions with reduced motion; verify with a UI test that the rule exists, and by hand with the system's setting
 
 ## 9. Starting everything, CI and README (`development-setup`)

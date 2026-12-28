@@ -1,0 +1,15 @@
+# Settings of the attendance server. Copy this file as server.toml, which git
+# ignores, and start the server with: attendance-server --config server.toml
+# In development, "npm run db:start" writes .dev-data/server.toml for you.
+
+[database]
+# Special characters in the password must be percent-encoded, such as %40 for @.
+url = "postgres://attendance:password@127.0.0.1:5432/attendance"
+
+[api]
+# This version only accepts an address of the same PC.
+listen = "127.0.0.1:8080"
+
+[logs]
+# A relative folder starts at this file.
+folder = "logs"

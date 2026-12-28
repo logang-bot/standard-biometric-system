@@ -98,6 +98,7 @@ connecting ──▶ connected ◀──▶ unavailable
 Milestone 2 adds login. Until then, the API is protected by:
 1. Listening only on this PC.
 2. Refusing web pages from other origins. The allowed ones are `tauri://localhost` (Linux), `http://tauri.localhost` (Windows) and, in debug builds, `http://localhost:1420`.
+3. Refusing requests sent to any name other than `localhost` or this PC's own address. A web page can make its own domain point to `127.0.0.1`, and its requests then carry no origin, but they do carry that domain. The restaurant app doesn't need this, because its token already stops them.
 
 Another program on the same PC could still call it. That is acceptable because this change only exposes versions and the database's state. **`live-punches` shows employee numbers and times, so no real data goes in before milestone 2**, as docs/design.md §3 already says.
 

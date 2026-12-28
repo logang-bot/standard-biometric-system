@@ -71,6 +71,11 @@ The server SHALL accept requests made by a web page only from the application's 
 - **WHEN** a web page opened in a browser on this PC calls the API
 - **THEN** the response is 403 with code `forbidden_origin`
 
+#### Scenario: Web page that pretends to be this PC
+- **GIVEN** a web page has made its own domain point to this PC's address
+- **WHEN** it calls the API
+- **THEN** the response is 403 with code `forbidden_origin`
+
 #### Scenario: Development page in a release build
 - **GIVEN** a release build of the server
 - **WHEN** a request arrives from the local development page

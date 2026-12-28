@@ -20,29 +20,29 @@ Each task is finished when what it says after "verify" has been done. Source fil
 
 ## 3. Server settings and log (`server-api`)
 
-- [ ] 3.1 Read and check the settings file (`DatabaseUrl`, `ApiAddress`, log folder) and add `server/server.example.toml`; verify with Rust tests: valid file, missing file, port `99999` and address `0.0.0.0`, each error naming the file or the setting, and that the example file is valid
-- [ ] 3.2 Leave the password out of `Debug`, `Display` and every error of `DatabaseUrl`; verify with a Rust test that looks for the password in all of them
-- [ ] 3.3 Write the log to the console and to one file a day, keeping 14; verify with a Rust test that a fifteenth file removes the oldest
+- [x] 3.1 Read and check the settings file (`DatabaseUrl`, `ApiAddress`, log folder) and add `server/server.example.toml`; verify with Rust tests: valid file, missing file, port `99999` and address `0.0.0.0`, each error naming the file or the setting, and that the example file is valid
+- [x] 3.2 Leave the password out of `Debug`, `Display` and every error of `DatabaseUrl`; verify with a Rust test that looks for the password in all of them
+- [x] 3.3 Write the log to the console and to one file a day, keeping 14; verify with a Rust test that a fifteenth file removes the oldest
 
 ## 4. HTTP API (`server-api`)
 
-- [ ] 4.1 Add the error format with `not_found`, `forbidden_origin`, `database_unavailable` and `internal`; verify with Rust tests the status and code of each, and that `internal` contains no details while the log does
-- [ ] 4.2 Accept only the allowed origins; verify with Rust tests: the window on Linux and on Windows, another web page (403), and the development page in debug and release
-- [ ] 4.3 Add `GET /api/health` with the version, the database's state and the schema version; verify with a Rust test for each state
-- [ ] 4.4 Start with `--config`, and stop cleanly with Ctrl+C or the system's stop signal; verify with Rust tests that a request in progress is answered, and that a port in use gives an error with the address
+- [x] 4.1 Add the error format with `not_found`, `forbidden_origin`, `database_unavailable` and `internal`; verify with Rust tests the status and code of each, and that `internal` contains no details while the log does
+- [x] 4.2 Accept only the allowed origins; verify with Rust tests: the window on Linux and on Windows, another web page (403), and the development page in debug and release
+- [x] 4.3 Add `GET /api/health` with the version, the database's state and the schema version; verify with a Rust test for each state
+- [x] 4.4 Start with `--config`, and stop cleanly with Ctrl+C or the system's stop signal; verify with Rust tests that a request in progress is answered, and that a port in use gives an error with the address
 
 ## 5. Database connection (`database-connection`)
 
-- [ ] 5.1 Add the baseline migration and apply migrations when connecting; verify with Rust tests: empty database, up-to-date database, and one that is two migrations behind and keeps its data
-- [ ] 5.2 Turn migration errors into states; verify with Rust tests: the second of two failing leaves the first applied and gives `migration_failed`, a changed migration gives `migration_failed`, and an unknown one gives `too_new` without changing the database
-- [ ] 5.3 Verify with a Rust test that two connectors on the same new database apply each migration once
-- [ ] 5.4 Add the `connector` task, with its waits of 1, 2, 4, 8 and 10 seconds and its check every 5 seconds; verify with Rust tests through the TCP relay: database ready after the server, lost and recovered, and wrong password with no password in the log
+- [x] 5.1 Add the baseline migration and apply migrations when connecting; verify with Rust tests: empty database, up-to-date database, and one that is two migrations behind and keeps its data
+- [x] 5.2 Turn migration errors into states; verify with Rust tests: the second of two failing leaves the first applied and gives `migration_failed`, a changed migration gives `migration_failed`, and an unknown one gives `too_new` without changing the database
+- [x] 5.3 Verify with a Rust test that two connectors on the same new database apply each migration once
+- [x] 5.4 Add the `connector` task, with its waits of 1, 2, 4, 8 and 10 seconds and its check every 5 seconds; verify with Rust tests through the TCP relay: database ready after the server, lost and recovered, and wrong password with no password in the log
 
 ## 6. Live events (`live-events`)
 
-- [ ] 6.1 Add the event channel and `/api/events`, with `hello` first; verify with Rust tests over a real connection: `hello` first, origin not allowed, order and `seq`, two clients, and a late client
-- [ ] 6.2 Send `resync` to a client that falls behind, and a ping every 20 seconds; verify with Rust tests using a small channel and a short interval
-- [ ] 6.3 Publish `database.changed` on each change of state; verify with a Rust test through the TCP relay
+- [x] 6.1 Add the event channel and `/api/events`, with `hello` first; verify with Rust tests over a real connection: `hello` first, origin not allowed, order and `seq`, two clients, and a late client
+- [x] 6.2 Send `resync` to a client that falls behind, and a ping every 20 seconds; verify with Rust tests using a small channel and a short interval
+- [x] 6.3 Publish `database.changed` on each change of state; verify with a Rust test through the TCP relay
 
 ## 7. Desktop app (`desktop-shell`)
 

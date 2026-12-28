@@ -48,7 +48,7 @@ Each task is finished when what it says after "verify" has been done. Source fil
 
 - [x] 7.1 Read the server's address from `settings.json`, or use the default; verify with Rust tests: no file, another port, damaged file, and the address of another PC
 - [ ] 7.2 Open the window with that address, or with the settings error, and add the single-instance plugin; verify by hand on Linux that a second launch focuses the minimized window
-- [ ] 7.3 Restrict the window's connections to `127.0.0.1`; verify by hand that the window reaches the server and a request to another address is blocked
+- [x] 7.3 Restrict the window's connections to `127.0.0.1`; verify by hand that the window reaches the server and a request to another address is blocked
 
 ## 8. Screen (`desktop-shell`, `localization`, `live-events`)
 
@@ -62,7 +62,7 @@ Each task is finished when what it says after "verify" has been done. Source fil
 ## 9. Starting everything, CI and README (`development-setup`)
 
 - [ ] 9.1 Add the GitHub Actions workflow for Windows and Linux: database, `npm ci`, `npm test`, and building the app without installers; verify both pass once the branch is on GitHub, **which needs your permission to push**
-- [ ] 9.2 Add `npm start`; verify that database, server and app start, that closing the window stops all three, and that a database that was already running stays running
+- [x] 9.2 Add `npm start`; verify that database, server and app start, that closing the window stops all three, and that a database that was already running stays running
 - [ ] 9.3 Write `README.md`: what to install on each system, the commands, where the settings and logs are, and the fix for a blank window; verify by following it from a clean copy on Linux
 
 ## 10. Final check

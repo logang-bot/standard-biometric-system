@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check and build (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install what Tauri needs on Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libsoup-3.0-dev \
+            libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev build-essential
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - run: npm ci
+
+      - name: Create and start the development database
+        run: npm run db:start
+
+      - name: Every check
+        run: npm test
+
+      - name: Build the server
+        run: cargo build --release --bin attendance-server
+
+      - name: Build the application, without installers
+        run: npx tauri build --no-bundle
+
+      - name: Keep the Windows programs for the check by hand
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-programs
+          path: |
+            target/release/attendance-server.exe
+            target/release/asistencia.exe
+            server/server.example.toml
+          if-no-files-found: error
+
+      - name: Nothing new appears in git
+        shell: bash
+        run: |
+          changes=$(git status --porcelain)
+          echo "$changes"
+          test -z "$changes"

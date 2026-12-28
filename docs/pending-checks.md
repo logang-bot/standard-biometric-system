@@ -4,7 +4,7 @@ Checks that need a person, another computer or a push, collected from every chan
 
 Last updated: 2026-12-28.
 
-## 1. GitHub Actions (needs a pull request)
+## 1. GitHub Actions (runs with every push to `main`)
 
 *`app-foundation` task 9.1. The workflow has never run, and nothing has been tested on Windows yet.*
 

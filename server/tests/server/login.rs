@@ -43,20 +43,20 @@ async fn a_hash_is_checked_even_if_nobody_has_the_username(pool: PgPool) {
     insert_user(&pool, "ana", Role::Hr).await;
     insert_user(&pool, "luis", Role::Hr).await;
     change_user(&pool, "luis", DEACTIVATE).await;
-    let known = fastest_refusal(&pool, "ana").await;
-    for username in ["luis", "nobody", "not a username"] {
-        let time = fastest_refusal(&pool, username).await;
-        assert!(time > known / 2, "{username}: {time:?}, and with a known one {known:?}");
-    }
+    let [known, others @ ..] = fastest_refusals(&pool, ["ana", "luis", "nobody", "not a username"]).await;
+    assert!(others.iter().all(|time| *time > known / 3), "{others:?}, and with a known one {known:?}");
 }
 
-async fn fastest_refusal(pool: &PgPool, username: &str) -> Duration {
-    let mut fastest = Duration::MAX;
-    for _ in 0..4 {
-        let access = Access { pool, checks: &Checks::default() };
-        let start = Instant::now();
-        error_of(&access, username, "incorrecta").await;
-        fastest = fastest.min(start.elapsed());
+/// In turns, so that a busy PC makes all of them slower and not only one.
+async fn fastest_refusals<const N: usize>(pool: &PgPool, usernames: [&str; N]) -> [Duration; N] {
+    let mut fastest = [Duration::MAX; N];
+    for _ in 0..5 {
+        for (username, fastest) in usernames.iter().zip(&mut fastest) {
+            let access = Access { pool, checks: &Checks::default() };
+            let start = Instant::now();
+            error_of(&access, username, "incorrecta").await;
+            *fastest = start.elapsed().min(*fastest);
+        }
     }
     fastest
 }

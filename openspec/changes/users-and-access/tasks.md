@@ -89,11 +89,11 @@ Groups 1 to 7 don't need the drawings, so the server can be built while the scre
 
 ## 14. Final check
 
-- [ ] 14.1 On Linux with `npm start`, a database from before this change and a simulator: do the setup, create one user of each role, log in as each one, approve and block the terminal, and look at the history; verify that each change is there with its name, and that punches kept arriving while nobody was logged in
-- [ ] 14.2 With two windows, deactivate a user who has *Marcaciones* open, and stop and start the server and then PostgreSQL; verify that the first window closes and that the other one goes on without asking for the login
-- [ ] 14.3 Compare the built screens with the canvas at the three sizes, and run the web-design audit on `src/`; verify there are no differences left without a reason
-- [ ] 14.4 Add to docs/pending-checks.md the checks on Windows: the setup, the login, the 15 minutes with the PC asleep, and the guide for a lost password; verify they can be followed without reading this change
-- [ ] 14.5 Run `npm test` and `openspec validate users-and-access --strict`; verify both pass
+- [x] 14.1 On Linux with `npm start`, a database from before this change and a simulator: do the setup, create one user of each role, log in as each one, approve and block the terminal, and look at the history; verify that each change is there with its name, and that punches kept arriving while nobody was logged in
+- [x] 14.2 With two windows, deactivate a user who has *Marcaciones* open, and stop and start the server and then PostgreSQL; verify that the first window closes and that the other one goes on without asking for the login
+- [x] 14.3 Compare the built screens with the canvas at the three sizes, and run the web-design audit on `src/`; verify there are no differences left without a reason
+- [x] 14.4 Add to docs/pending-checks.md the checks on Windows: the setup, the login, the 15 minutes with the PC asleep, and the guide for a lost password; verify they can be followed without reading this change
+- [x] 14.5 Run `npm test` and `openspec validate users-and-access --strict`; verify both pass
 
 ## Workflow follow-up
 

@@ -20,14 +20,25 @@ Last updated: 2026-12-31.
 
 Copy `server.example.toml` as `server.toml`, write the database's user and password in it, and change the address of `[terminals]` to `127.0.0.1:8081`. Start `attendance-server.exe --config server.toml`. Then open `asistencia.exe`.
 
-- [ ] The window opens in *Marcaciones* and its header says *Conectado*. *Estado del sistema* shows *Servidor: Conectado* and *Base de datos: Conectada*.
+- [ ] The window opens in *Configuración inicial* and its header says *Conectado*. After the setup of the next list, *Estado del sistema* shows *Servidor: Conectado* and *Base de datos: Conectada*.
 - [ ] Stopping PostgreSQL shows *Sin conexión, reintentando…* within 10 seconds, and starting it again shows *Conectada* without touching anything.
 - [ ] Stopping the server shows *Servidor: Sin conexión, reintentando…* and *Base de datos: Desconocido*, and starting it again recovers both.
 - [ ] Closing the window leaves the server running.
 - [ ] Opening the application again while it is minimized restores the window and brings it to the front. On Linux this is confirmed only in part: there is never a second window, and the application asks for the focus, but Hyprland doesn't give it with its default settings.
 - [ ] With Windows' animation effects off, nothing moves: the menu, the lists, the dialogs and the states change at once.
 
-*`live-punches` task 12.4. It also needs the project's folder and Node, for the simulator.*
+*`users-and-access` task 14.4. Use invented names and passwords.*
+
+- [ ] The setup asks for the company and the first admin. Then it shows a code of 12 characters, and only *Ya lo anoté* closes it. **Write the code down**: it is needed below.
+- [ ] Closing the window and opening it again asks for the login, with both fields empty. A wrong password says *El usuario o la contraseña no son correctos*, and the right one opens *Marcaciones*.
+- [ ] In *Usuarios*, create a user of *Recursos Humanos*. Log out from the menu with your name, and log in as that user: it asks for a password of their own, and then the menu has only *Marcaciones*, *Terminales* and *Estado del sistema*.
+- [ ] Leave the window open without touching it for 15 minutes. It goes to the login and says why. After logging in, it returns to the same section.
+- [ ] Log in, put the PC to sleep, and wake it after 15 minutes or more. The login is there before anything else can be used, at most 10 seconds later.
+- [ ] In the login, *Olvidé mi contraseña* with the code that you wrote down gives a new password and shows **another code**. The first one no longer works.
+- [ ] Follow case 3 of [`lost-password.md`](lost-password.md), with the `psql` of Windows. The setup appears again, and the earlier users are in *Usuarios*.
+- [ ] *Historial* has each of these changes with who made it, except the one of case 3.
+
+*`live-punches` task 12.4. It also needs the project's folder and Node, for the simulator. Log in as the admin.*
 
 - [ ] Run `npm run simulator` in the project's folder. It appears in *Terminales* as *Pendiente*, and the menu shows a 1.
 - [ ] Approve it with a name. Its punches appear in *Marcaciones* by themselves, each one marked *Nueva* for a few seconds.
@@ -39,7 +50,10 @@ Copy `server.example.toml` as `server.toml`, write the database's user and passw
 
 ## 3. The window on Linux
 
-*`live-punches` tasks 9.6 and 12.3. The page was compared with the canvas without graphics acceleration, so this is what is left to see in the real window.*
+*`live-punches` tasks 9.6 and 12.3, and `users-and-access` tasks 14.1 and 14.3. The page was compared with the canvas without graphics acceleration and without opening a window, so this is what is left to see in the real one.*
+
+- [ ] `npm start` shows *Configuración inicial* the first time. The first field has the focus, with a teal outline, and Tab goes through the form in order.
+- [ ] The menu with your name opens and closes smoothly, also with the keyboard. After *Cambiar contraseña*, the notice at the bottom right goes away by itself.
 
 - [ ] With `npm start` and `npm run simulator`, open *Terminales* and press *Aprobar*. The dialog is glass: the page behind it is blurred, and its text is easy to read.
 - [ ] Opening it, closing it, and changing section are smooth.

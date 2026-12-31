@@ -169,9 +169,11 @@ async fn a_change_of_the_user_is_told_only_to_them(pool: PgPool) {
 async fn it_ends_by_itself_when_its_time_passes(pool: PgPool) {
     let state = connected(&pool).await;
     let key = session_of(&pool, "ana", Role::Hr).await;
-    let soon = "UPDATE sessions SET expires_at = now() + interval '300 milliseconds'";
+    let mut client = greeted_client(&open(&state).await).await;
+    let soon = "UPDATE sessions SET expires_at = now() + interval '2 seconds'";
     sqlx::query(soon).execute(&pool).await.unwrap();
-    let mut client = client_of(&state, &key).await;
+    send_key(&mut client, &key).await;
+    assert_eq!(next_event(&mut client).await["type"], "session.started");
     assert_eq!(next_event(&mut client).await["type"], "session.ended");
 }
 

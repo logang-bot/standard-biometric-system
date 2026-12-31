@@ -9,7 +9,7 @@ use sqlx::migrate::Migrator;
 use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
 
 use crate::support::log::CapturedLog;
-use crate::support::{api_state, ask, connect, get, json_of, reaches, unreachable_database};
+use crate::support::{api_state, ask, connect, get, json_of, newest_version, reaches, unreachable_database};
 
 async fn health_of(database: Database, state: DatabaseState) -> serde_json::Value {
     reaches(&database, state).await;
@@ -28,7 +28,7 @@ async fn code_of(api: &Router, request: Request<axum::body::Body>) -> (u16, Stri
 #[sqlx::test(migrations = false)]
 async fn it_gives_the_version_of_a_connected_database(_: PgPoolOptions, options: PgConnectOptions) {
     let health = health_of(connect(options, &MIGRATIONS), DatabaseState::Connected).await;
-    assert_eq!(health, json!({ "state": "connected", "schemaVersion": 1 }));
+    assert_eq!(health, json!({ "state": "connected", "schemaVersion": newest_version() }));
 }
 
 #[sqlx::test(migrations = false)]

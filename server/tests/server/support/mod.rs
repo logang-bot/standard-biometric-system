@@ -34,6 +34,11 @@ pub fn connect(options: PgConnectOptions, migrations: &'static Migrator) -> Data
     Database::connect(config(options, migrations), EventBus::new(16))
 }
 
+/// The schema version of a database that this server brought up to date.
+pub fn newest_version() -> i64 {
+    MIGRATIONS.iter().map(|migration| migration.version).max().unwrap()
+}
+
 /// A database at a port where nobody listens.
 pub fn unreachable_database() -> Database {
     connect(PgConnectOptions::new_without_pgpass().host("127.0.0.1").port(1), &MIGRATIONS)

@@ -14,7 +14,7 @@ use tokio_tungstenite::tungstenite::{Error, Message};
 use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, connect_async};
 
 use crate::support::relay::Relay;
-use crate::support::{api_state, config, reaches, unreachable_database};
+use crate::support::{api_state, config, newest_version, reaches, unreachable_database};
 
 type Client = WebSocketStream<MaybeTlsStream<TcpStream>>;
 
@@ -127,7 +127,7 @@ async fn each_change_of_the_database_is_an_event(_: PgPoolOptions, options: PgCo
     relay.cut().await;
     assert_eq!(next_change(&mut client).await, json!({ "state": "unavailable" }));
     relay.restore().await;
-    assert_eq!(next_change(&mut client).await, json!({ "state": "connected", "schemaVersion": 1 }));
+    assert_eq!(next_change(&mut client).await, json!({ "state": "connected", "schemaVersion": newest_version() }));
 }
 
 async fn next_change(client: &mut Client) -> Value {

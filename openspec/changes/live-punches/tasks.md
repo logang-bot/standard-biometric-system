@@ -6,15 +6,15 @@ Groups 1 to 7 don't need the drawings, so the server can be built while the scre
 
 ## 1. Preparation and tables (`punches`, `terminals`)
 
-- [ ] 1.1 Set F1 to **In progress** in docs/design.md §3; verify the table shows it, and that F5 is still *Planned*
-- [ ] 1.2 Add `server/build.rs` so that a new migration is noticed, and `chrono` to `sqlx`; verify that adding an empty migration builds the server again, then remove it
-- [ ] 1.3 Add migration `0002` with `terminals`, `punches` and `unreadable_lines`, their indexes and the triggers, and take the schema version of the existing tests from `MIGRATIONS` instead of writing 1; verify with Rust tests that changing a punch, deleting one and emptying the table are refused, and that `npm test` passes
+- [x] 1.1 Set F1 to **In progress** in docs/design.md §3; verify the table shows it, and that F5 is still *Planned*
+- [x] 1.2 Add `server/build.rs` so that a new migration is noticed, and `chrono` to `sqlx`; verify that adding an empty migration builds the server again, then remove it
+- [x] 1.3 Add migration `0002` with `terminals`, `punches` and `unreadable_lines`, their indexes and the triggers, and take the schema version of the existing tests from `MIGRATIONS` instead of writing 1; verify with Rust tests that changing a punch, deleting one and emptying the table are refused, and that `npm test` passes
 
 ## 2. Terminals (`terminals`)
 
-- [ ] 2.1 Save the contact of a terminal and add the unknown ones as pending, up to 20; verify with Rust tests: first contact, second contact, 20 and one more, room again after blocking one, and two first contacts at once
-- [ ] 2.2 Approve with a name, and block; verify with Rust tests: pending, blocked, already approved, empty name, only spaces, 60 and 61 characters, name used with other capitals, and the name of a blocked one
-- [ ] 2.3 Calculate whether an approved terminal is connected; verify with Rust tests just before and just after 5 minutes, and after the server was off for an hour
+- [x] 2.1 Save the contact of a terminal and add the unknown ones as pending, up to 20; verify with Rust tests: first contact, second contact, 20 and one more, room again after blocking one, and two first contacts at once
+- [x] 2.2 Approve with a name, and block; verify with Rust tests: pending, blocked, already approved, empty name, only spaces, 60 and 61 characters, name used with other capitals, and the name of a blocked one
+- [x] 2.3 Calculate whether an approved terminal is connected; verify with Rust tests just before and just after 5 minutes, and after the server was off for an hour
 
 ## 3. Punches (`punches`)
 
@@ -34,7 +34,7 @@ Groups 1 to 7 don't need the drawings, so the server can be built while the scre
 - [ ] 5.2 Save the upload and answer `OK: n` only afterwards; verify with Rust tests: three punches, a damaged line, a failure in the middle that saves none, and the database lost and recovered through the TCP relay
 - [ ] 5.3 Throw away everything that isn't a punch as it arrives; verify with a Rust test that sends an invented fingerprint and `OPERLOG`, and looks for their content in the log and in every table
 - [ ] 5.4 Write only the serial number and the counts to the log; verify with a Rust test that looks for an employee number and a time in it
-- [ ] 5.5 Limit uploads to 5 MB and messages to 30 seconds; verify with Rust tests, using a short limit of time, that the server keeps answering another terminal
+- [ ] 5.5 Limit uploads to 5 MB and messages to 30 seconds, headers included; verify with Rust tests, using a short limit of time, that a slow body and slow headers are both cut, and that the server keeps answering another terminal
 - [ ] 5.6 Make a failed save check the database at once; verify with a Rust test that `unavailable` arrives without waiting for the next check
 
 ## 6. API and events (`terminals`, `punches`, `live-events`)
@@ -53,6 +53,7 @@ Groups 1 to 7 don't need the drawings, so the server can be built while the scre
 ## 8. Screens in the design project
 
 - [ ] 8.1 Have in the canvas *Asistencia screens*, page *Milestone 1*, a drawing for each screen and state listed in proposal.md, with the same names, and which navigation was chosen. **The user is drawing them.** If one is missing when group 9 starts, ask whether to wait for it or draw it; what is drawn doesn't wait for an approval. Verify by reading the live canvas and comparing it with the list
+- [ ] 8.2 Bring the design system in Claude up to date with the look and the motion of design.md, decision 9, and then the boards of *Milestone 1* that still have the earlier look. The pages *Layout*, *Type options* and *Gray options* stay as they are. Verify by reading both projects again, and by looking at an image of each changed board
 
 ## 9. Base of the page (`desktop-shell`, `localization`)
 
@@ -61,6 +62,7 @@ Groups 1 to 7 don't need the drawings, so the server can be built while the scre
 - [ ] 9.3 Add `post` to `api.ts`, and the texts of the new codes, kinds and methods to `es.ts`; verify with the test that compares them with `shared/server-codes.json`
 - [ ] 9.4 Add `AppData`, with the health and the terminals for every section; verify with UI tests that *Estado del sistema* is right when it is opened late, that `terminal.changed` updates one terminal, and that everything loads again after reconnecting
 - [ ] 9.5 Build the navigation as drawn, with the number of pending terminals; verify with UI tests: opens in *Marcaciones*, changes with the keyboard, marks the open one, and the number appears and goes away. Verify by hand at 1100 × 720 and at 720 × 480
+- [ ] 9.6 Add the motion of decision 9 to `src/motion.css`; verify with UI tests that only a new punch's row moves on an update, and that with reduced motion or reduced transparency there is no movement and no glass
 
 ## 10. Terminals, Approve terminal and Block terminal (`terminals`)
 

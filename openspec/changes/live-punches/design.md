@@ -7,7 +7,7 @@ See proposal.md for the motivation. What shapes the approach:
 - **The foundation is there:** settings, API with one error format, events with `seq` and `resync`, a connector that knows whether the database is available, and tests with a real PostgreSQL for each one. The baseline migration has no tables.
 - **There is no real terminal.** The protocol was read on 2026-12-28 in the source of two servers: [saifulcoder](https://github.com/saifulcoder/adms-server-ZKTeco/blob/main/app/Http/Controllers/iclockController.php), tested with an X100-C, and [Vibhav-Aggarwal](https://github.com/Vibhav-Aggarwal/zkteco-adms-server/blob/main/server.py), tested with a K40 Pro, SpeedFace-V5L and others. They disagree in several details (decision 4).
 - **There is no login.** The API trusts the programs of this PC.
-- **The screens are drawn by the user** in the canvas, after this document.
+- **The screens were drawn by the user** in the canvas, after this document. They were read on 2026-12-31: every screen and state of proposal.md is there.
 
 ## Goals / Non-Goals
 
@@ -37,17 +37,19 @@ server/
     attendance.rs               reads the lines of an upload. No database
     upload.rs                   saves an upload, publishes it and answers
     refusal.rs                  errors in plain text
-  src/terminals/{mod,terminal,store,watcher}.rs
+    listener.rs                 serves the port, with a limit of time for the headers too
+  src/terminals/{mod,terminal,name,store,watcher}.rs
   src/punches/{mod,punch,codes,store}.rs
   src/api/{terminals,punches}.rs
-  tests/server/{receiver,terminals,punches}.rs
+  tests/server/{receiver,uploads,terminals,punches}.rs
 simulator/                      Node, no dependencies
 src/
-  lib/{dates,useNow,terminals,punches,usePunches}.ts
+  lib/{dates,useNow,terminals,punches,usePunches,serverReload}.ts
   components/AppData.tsx        health and terminals, loaded once for every section
   components/Navigation.tsx
   components/punches/, components/terminals/
-  components/ui/                button, dialog and input of shadcn/ui
+  components/ui/                button, dialog, input and table of shadcn/ui
+  motion.css                    every movement, and the glass of the dialogs
 ```
 
 `receiver` knows ZKTeco's protocol and nothing else does. `terminals` and `punches` have the rules and the queries, and don't know about HTTP. `api` and `receiver` only translate.
@@ -118,7 +120,9 @@ POST /iclock/cdata?SN=…&table=ATTLOG
 
 - What isn't `ATTLOG` never becomes a value in memory: its body is read in pieces and dropped. That is what keeps fingerprints out of any log or error.
 - The log has the serial number, the kind of message and the counts.
-- Limits from `tower-http`: 5 MB for an upload of punches, which is around 100,000 lines, and 30 seconds for any message.
+- **Limits:** 5 MB for an upload of punches, which is around 100,000 lines, and 30 seconds for any message.
+  - The size is checked while reading the body. The kind of message is in the query, so a `tower-http` layer can't tell punches from the rest.
+  - The time has two parts: a layer for the body, and the port's own listener for the headers. `axum::serve` sets no timer, so a device that sends its headers slowly would never be cut. The listener uses `hyper-util`, which axum already brings.
 - **A failed save makes the connector check the database at once**, instead of waiting up to 5 seconds. The foundation's design left that for this change. `Database` gets a `check_now`, which wakes the connector's wait.
 
 ### 6. Terminals: contact and connection
@@ -154,11 +158,33 @@ POST /iclock/cdata?SN=…&table=ATTLOG
 - **`AppData` keeps the health and the terminals for every section.** Today `useHealth` lives in the status screen and learns the state from `hello`. If that screen is opened later, `hello` has already passed and it would show *Conectando…* for ever.
 - **`usePunches`** keeps a list of days. *Ver marcaciones anteriores* adds one. While one request is running, further events only mark that another is needed, so many events don't mean many requests.
 - **New ones** are those whose `id` wasn't in the previous answer for that day. The first answer marks none.
+- **`serverReload`** says when to ask for the data again: with every `hello` and `resync`, and when the database returns. `onReloadNeeded` isn't enough, because it doesn't fire on the first connection, and the application can be opened before the server.
+- **While the server or the database can't be reached**, the state of each terminal is *Desconocido* and its last contact is a time, in both sections. The canvas draws it only in *Marcaciones*.
+- **Only blocked terminals and no punches today** isn't drawn. It says *Todavía no hay marcaciones hoy*, without promising that they will appear.
 - **`useNow`** gives the time every second to whatever shows *hace 12 s*, and tells `usePunches` when the day has changed.
 - **`dates.ts`** has every format. `localTime` is shown as text, without going through a `Date`, so the PC's time zone can't move it. Real instants, such as the last contact, use `America/La_Paz`.
 - **The style is the one in DESIGN.md** (Plain/Neutral), brought up to date with the live design system before writing the screens. Components: `Button`, `Table`, `Tag`, `Dialog`, `Field`, `Message`, `EmptyState` and the navigation.
 
-### 9. Simulator
+### 9. Look and motion
+
+Decided by the user on 2026-12-31, from the canvas:
+
+- **Navigation:** the side menu. Under 900px only its icons stay.
+- **One look in every section:** the one of the *Punches* boards, with a dark menu, striped tables, and 32px for the page's title and the count of the day. The other boards still had the earlier look, and are brought up to date with it.
+- **Focus in the menu** uses the menu's mark, `#5cc4b8`. The usual ring has a contrast of 2.4:1 on the dark background, under the 3:1 it needs.
+- **Motion**, from the board *Motion and glass*:
+
+| What moves | How |
+|---|---|
+| Dialog | Glass. In 320 ms, out 200 ms |
+| Mark of the menu | Slides to the open section in 350 ms |
+| Section | Appears in 250 ms |
+| List, when it first appears | Its rows rise in 300 ms, 40 ms apart, and all from the ninth on at once |
+| New punch | Only its row moves, in 500 ms. *Nueva* stays 4 seconds |
+
+- With reduced motion nothing moves. With reduced transparency, or where the background can't be blurred, the dialog is solid.
+
+### 10. Simulator
 
 `npm run simulator`, in Node, with the serial number and what to do as options:
 
@@ -174,7 +200,7 @@ POST /iclock/cdata?SN=…&table=ATTLOG
 - The server's own tests don't use it. They send the messages directly, so that each case is exact.
 - `npm start` doesn't start it.
 
-### 10. Settings
+### 11. Settings
 
 ```toml
 [terminals]
@@ -213,4 +239,4 @@ Migration `0002` only adds tables. No installation exists. A server from before 
 
 ## Open Questions
 
-- Whether the navigation is a side menu or a top bar, and how each state looks. The user decides it in the canvas, and `Navigation.tsx` is the only file that depends on it.
+None. The navigation and the look were decided in the canvas (decision 9).

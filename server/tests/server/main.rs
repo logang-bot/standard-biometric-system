@@ -7,6 +7,7 @@ mod events;
 mod health;
 mod log_file;
 mod migrations;
+mod punches;
 mod settings;
 mod stopping;
 mod support;

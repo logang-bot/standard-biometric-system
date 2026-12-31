@@ -159,6 +159,22 @@ describe('problems', () => {
     expect(main().getByRole('alert')).toHaveTextContent('No se pudieron cargar las marcaciones')
   })
 
+  it('also when it opens without a database, and loads them when it returns', async () => {
+    const { server } = openApp()
+    server.fails('GET /api/punches')
+    server.fails('GET /api/terminals')
+    await server.connect('connecting')
+    expect(main().getByText('Cargando marcaciones…')).toBeInTheDocument()
+    await server.tells('database.changed', { state: 'unavailable' })
+    expect(main().getByRole('alert')).toHaveTextContent('No se pudieron cargar las marcaciones')
+
+    server.gives('GET /api/punches', today(punch(1, '14:31')))
+    server.gives('GET /api/terminals', [terminal()])
+    await server.tells('database.changed', { state: 'connected', schemaVersion: 2 })
+    expect(rowsOf(TODAY)).toHaveLength(1)
+    expect(main().queryByRole('alert')).not.toBeInTheDocument()
+  })
+
   it('keeps the list with a warning while the server is stopped, and recovers by itself', async () => {
     const { server } = await openConnectedApp({ punches: [punch(1, '14:31')] })
     await server.stops()

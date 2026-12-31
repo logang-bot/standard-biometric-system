@@ -83,6 +83,14 @@ describe('without a list', () => {
   })
 })
 
+it('says that they could not be loaded when it opens without a database', async () => {
+  const { server, user } = openApp()
+  server.fails('GET /api/terminals')
+  await user.click(section('Terminales'))
+  await server.connect('unavailable')
+  expect(main().getByRole('alert')).toHaveTextContent('No se pudieron cargar los terminales')
+})
+
 describe('approving', () => {
   async function openDialog() {
     const app = await openTerminals()

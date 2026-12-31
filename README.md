@@ -4,6 +4,7 @@ Receives the clock-ins of a ZKTeco terminal and turns them into worked hours, la
 
 - Product design and the state of each feature: [`docs/design.md`](docs/design.md)
 - Checks still to do by hand: [`docs/pending-checks.md`](docs/pending-checks.md)
+- What to do when a password is lost: [`docs/lost-password.md`](docs/lost-password.md)
 - Design, source of truth: the project in Claude, with its [design system](https://claude.ai/artifact/FwRjBx7aEoiWvaTmuw2Ha4) and its [screens](https://claude.ai/artifact/CsFEZ1Xa13eBkF5vBZVETb). [`DESIGN.md`](DESIGN.md) is its copy here
 - Planned and finished changes: [`openspec/`](openspec/)
 
@@ -17,7 +18,7 @@ Receives the clock-ins of a ZKTeco terminal and turns them into worked hours, la
 | Simulator | `simulator/` | Node. Pretends to be a ZKTeco terminal, for development |
 | Scripts | `scripts/` | Node. The commands below, the same on both systems |
 
-All text shown to users is Spanish and lives in [`src/strings/es.ts`](src/strings/es.ts).
+All text shown to users is Spanish and lives in [`src/strings/es.ts`](src/strings/es.ts), which joins the parts in `src/strings/es/`.
 
 ## What to install
 
@@ -61,6 +62,14 @@ npm install
 | `npm run tauri dev` | Only the app |
 | `npm run dev` | Only the page, for a browser at <http://localhost:1420>. It needs the server |
 
+## The first start
+
+The first time, the application asks for the **setup**: the company's name and the first admin. Then it shows a recovery code, only once. In development, use an invented name and password.
+
+After that it asks for the login each time it opens, and again after 15 minutes without use. The admin adds the other users in *Usuarios*.
+
+If you forget the password of the development database, `npm run db:delete` starts over, or follow [`docs/lost-password.md`](docs/lost-password.md) to keep the data.
+
 ## Simulating a terminal
 
 There is no real terminal yet, so a program takes its place. With `npm start` running, in another console:
@@ -69,7 +78,7 @@ There is no real terminal yet, so a program takes its place. With `npm start` ru
 npm run simulator
 ```
 
-It appears in *Terminales* as *Pendiente*. Once you approve it there, it sends an invented punch every 20 seconds, and they appear in *Marcaciones*. Ctrl+C stops it, and 5 minutes later the app shows it as disconnected.
+It appears in *Terminales* as *Pendiente*. Once an admin approves it there, it sends an invented punch every 20 seconds, and they appear in *Marcaciones*. Ctrl+C stops it, and 5 minutes later the app shows it as disconnected.
 
 | Option | What it does |
 |---|---|

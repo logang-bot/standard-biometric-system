@@ -88,10 +88,14 @@ Milestone 1 includes a basic version of approving a terminal, because F1 needs i
 | Reopen a closed month | ✓ | | |
 | Approve terminals and enter their authorisation | ✓ | | |
 | Manage users, rules, settings and backups | ✓ | | |
+| See the activity history | ✓ | | |
 
 - **Users aren't employees.** An employee clocks in on the terminal and doesn't need to log in here.
 - *(Builder call)* **Username and password**, not the 4-digit PIN of the restaurant system. This app holds personal data and will later be reached over a network.
-- *(Builder call)* **Lost admin password:** first-time setup gives a one-time recovery code, as in the restaurant system.
+- **Login each time the application opens**, and again after 15 minutes without use. So *Marcaciones* can't be left on a screen all day without anyone touching it.
+- *(Builder call)* Any session ends after 12 hours. After 5 wrong passwords in a row, that username waits 30 seconds.
+- **Temporary passwords:** an admin gives one to a new user, or to one who forgot theirs, and the user has to choose their own at the next login. The admin never knows the password they end up with, so the history can be trusted.
+- *(Builder call)* **Lost admin password:** first-time setup gives a one-time recovery code, as in the restaurant system. For when the code is lost too, there is a [guide](lost-password.md).
 - Nobody can deactivate or demote the last active admin.
 
 ## 5. Domain entities
@@ -163,10 +167,20 @@ Employee, type (vacation, sick leave, permission), dates or hours, and an option
 Month, who closed it and when, and a **copy of the calculated results**. Reports for that month use the copy, so a later change to a rule or a schedule doesn't alter it.
 
 ### User
-Username, name, role, password (stored with a slow hash, Argon2) and whether it is active.
+Username, name, role, password (stored with a slow hash, Argon2), whether the password is temporary, and whether the user is active.
+
+- A username is never given to someone else, even if its user is deactivated.
+- A **session** belongs to a user. Only the hash of its key is stored, so reading the database or a backup doesn't let anyone in.
+
+### Company
+Its name, and the hash of the current recovery code. There is only one.
 
 ### Activity record
-Who, what, when, and the values before and after. It covers employees, schedules, leave, corrections, terminals, users, rules and month closings.
+Who, what, when, and the values before and after. It covers employees, schedules, leave, corrections, terminals, users, rules, the company and month closings.
+
+- **It can't be altered**, like the punches: a database trigger blocks it. A change and its record are saved together, or neither is.
+- It never has a password, a code, or anything calculated from them.
+- Logging in and out isn't in it, because it changes nothing. That is in the server's log.
 
 ### Rules
 The values used in [§7](#7-calculating-hours), such as tolerance and overtime. Each value applies **from a date**, so changing one never alters earlier days.
@@ -174,7 +188,7 @@ The values used in [§7](#7-calculating-hours), such as tolerance and overtime. 
 ## 6. Flows
 
 ### 6.1 First-time setup
-Shown while there is no admin: create the first admin, write down the recovery code, enter the company name, and choose the backup folder (from milestone 6).
+Shown while there is no active admin: enter the company name and create the first admin, in one form that is saved at once, and then write down the recovery code. From milestone 6 it also asks for the backup folder.
 
 ### 6.2 Connecting a terminal
 1. On the terminal, someone enters this PC's address and port `8081` in its cloud server (ADMS) settings.
@@ -311,8 +325,9 @@ ZKTeco ─push─▶│ attendance-server ──▶ PostgreSQL        │
 - **PostgreSQL** was chosen because it handles several users at once and can move to another machine unchanged.
 - **The server starts even if PostgreSQL isn't ready**, and keeps trying. When the PC boots, the database can take longer than the server.
 - The API listens on `127.0.0.1:8080`, so only this PC can reach it. The server refuses to start with an address that other PCs could reach. It also refuses web pages other than the application's own, including one that makes its domain point to this PC. The terminal's port, `8081`, is open to the local network and answers only `/iclock/*`.
+- **The API needs a session**, except to know how the server is, for the setup, to log in and to use the recovery code. The server checks the role in every request, whatever the application shows. The terminals' port doesn't use sessions.
 - Runs on **Windows and Linux**, because the PC's system isn't known yet.
-- All user-facing text is Spanish (es-BO) and lives in `src/strings/es.ts`.
+- All user-facing text is Spanish (es-BO) and lives in `src/strings/es.ts`, which joins the parts in `src/strings/es/`.
 
 ### 10.2 Moving to a dedicated server
 1. Install the service and PostgreSQL on the new machine and restore a backup.

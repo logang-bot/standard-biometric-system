@@ -48,8 +48,8 @@ Groups 1 to 7 don't need the drawings, so the server can be built while the scre
 
 ## 7. Guides
 
-- [ ] 7.1 Write `docs/lost-password.md`: a forgotten password of a user, of an admin with the code, and with neither; verify by following the last one on Linux with the development database, and that the setup appears and the earlier users are kept
-- [ ] 7.2 Bring docs/design.md up to date with the additions of proposal.md (§4, §5, §6.1 and §10.1), and say in `README.md` that the first start asks for the setup; verify by reading both against the specs
+- [x] 7.1 Write `docs/lost-password.md`: a forgotten password of a user, of an admin with the code, and with neither; verify by following the last one on Linux with the development database, and that the setup appears and the earlier users are kept
+- [x] 7.2 Bring docs/design.md up to date with the additions of proposal.md (§4, §5, §6.1 and §10.1), and say in `README.md` that the first start asks for the setup; verify by reading both against the specs
 
 ## 8. Screens in the design project
 

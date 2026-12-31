@@ -17,6 +17,7 @@
     "db:stop": "node scripts/dev-db.mjs stop",
     "db:delete": "node scripts/dev-db.mjs delete",
     "start": "node scripts/start.mjs",
+    "simulator": "node simulator/main.mjs",
     "dev:server": "cargo run --bin attendance-server -- --config .dev-data/server.toml"
   },
   "dependencies": {

@@ -32,7 +32,7 @@ export default tseslint.config(
     rules: { 'react/jsx-no-literals': 'off' },
   },
   {
-    files: ['scripts/**/*.mjs', '*.config.{js,ts}'],
+    files: ['scripts/**/*.mjs', 'simulator/**/*.mjs', '*.config.{js,ts}'],
     extends: [js.configs.recommended],
     languageOptions: { globals: globals.node },
   },

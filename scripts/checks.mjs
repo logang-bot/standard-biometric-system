@@ -8,7 +8,7 @@ export const CHECKS = [
   { name: 'Type check', command: node, args: ['node_modules/typescript/bin/tsc', '-b'] },
   { name: 'Linter', command: node, args: ['node_modules/eslint/bin/eslint.js', '.'] },
   { name: 'UI tests', command: node, args: ['node_modules/vitest/vitest.mjs', 'run'] },
-  { name: 'Script tests', command: node, args: ['--test', 'scripts/**/*.test.mjs'] },
+  { name: 'Script tests', command: node, args: ['--test', 'scripts/**/*.test.mjs', 'simulator/**/*.test.mjs'] },
 ]
 
 /** Runs one check to its end, keeping its output together. */

@@ -176,7 +176,7 @@ Shown while there is no admin: create the first admin, write down the recovery c
 
 ### 6.2 Connecting a terminal
 1. On the terminal, someone enters this PC's address and port `8081` in its cloud server (ADMS) settings.
-2. The terminal contacts the server and appears as **Pendiente** with its serial number.
+2. The terminal contacts the server and appears as **Pendiente** with its serial number. It is refused from its first message, before it gets its options, so that it has no reason to send punches yet. At most 20 can be waiting, because any device on the network can present itself.
 3. An admin compares the serial number with the label on the device, gives it a name, and approves it.
 4. From then on its punches are accepted.
 
@@ -190,6 +190,7 @@ Terminal            Server                 Database        Tauri app
    │                    │── live event ────────────────────────▶│
 ```
 - The terminal gets its **OK** only after the punch is saved. If saving fails it gets an error, so that it sends the punch again.
+- A line that can't be read doesn't stop the others. It is kept apart, so that nothing is lost and the terminal doesn't send the same upload forever.
 - A punch that arrives twice is saved once. It is the same punch when the terminal, number, time and status match.
 - All this happens whether or not the Tauri app is open.
 
@@ -254,7 +255,9 @@ The terminal sends its data to us over HTTP. ZKTeco calls this **ADMS** or *push
 | `POST /iclock/cdata?table=OPERLOG` | The terminal's own log, and changes to its users |
 | `GET /iclock/getrequest` | The terminal asks whether we have a command for it |
 | `/iclock/devicecmd` | The result of a command |
+| `GET /iclock/ping` | The terminal only says that it is still there. Only one of the sources has it |
 
+- The terminal is asked only for punches, never for fingerprints, faces, photos or users. If it sends them anyway, they are thrown away as they arrive ([§9](#9-data-safety-and-privacy)).
 - Some terminals add `.aspx` to these paths, so both forms are accepted.
 - Status codes: 0 entry, 1 exit, 2 break out, 3 break in, 4 overtime in, 5 overtime out.
 - Method codes: 0 password, 1 fingerprint, 4 card, 15 face. An unknown code is saved as it came.

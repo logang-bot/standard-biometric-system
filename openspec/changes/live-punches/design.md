@@ -183,6 +183,7 @@ Decided by the user on 2026-12-31, from the canvas:
 | New punch | Only its row moves, in 500 ms. *Nueva* stays 4 seconds |
 
 - With reduced motion nothing moves. With reduced transparency, or where the background can't be blurred, the dialog is solid.
+- **The page behind a dialog is blurred itself**, with `filter`. The canvas only blurs the glass, with `backdrop-filter`. WebKit ignores that without graphics acceleration, although it says that it supports it, and then the text behind shows through and the dialog can't be read.
 
 ### 10. Simulator
 

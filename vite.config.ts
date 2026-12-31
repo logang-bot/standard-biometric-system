@@ -12,7 +12,7 @@ export default defineConfig({
   server: {
     port: 1420,
     strictPort: true,
-    watch: { ignored: ['**/src-tauri/**', '**/server/**', '**/target/**', '**/.dev-data/**'] },
+    watch: { ignored: ['**/src-tauri/**', '**/server/**', '**/simulator/**', '**/target/**', '**/.dev-data/**'] },
   },
   test: {
     environment: 'jsdom',

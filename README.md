@@ -14,6 +14,7 @@ Receives the clock-ins of a ZKTeco terminal and turns them into worked hours, la
 | Server | `server/` | Rust. Runs on its own, holds the business rules, and is the only part that touches PostgreSQL |
 | Desktop app | `src-tauri/` | Tauri 2. Opens the window and tells the page where the server is |
 | Page | `src/` | React and TypeScript. Only talks to the server over HTTP and live events |
+| Simulator | `simulator/` | Node. Pretends to be a ZKTeco terminal, for development |
 | Scripts | `scripts/` | Node. The commands below, the same on both systems |
 
 All text shown to users is Spanish and lives in [`src/strings/es.ts`](src/strings/es.ts).
@@ -55,11 +56,41 @@ npm install
 | `npm test` | Runs every check: Rust tests, types, linter, page tests and script tests |
 | `npm run db:start` / `db:stop` | Starts or stops the development database |
 | `npm run db:delete` | Deletes the development database and its data, after asking |
+| `npm run simulator` | Pretends to be a terminal that sends punches. See [below](#simulating-a-terminal) |
 | `npm run dev:server` | Only the server. It needs `db:start` first |
 | `npm run tauri dev` | Only the app |
 | `npm run dev` | Only the page, for a browser at <http://localhost:1420>. It needs the server |
 
+## Simulating a terminal
+
+There is no real terminal yet, so a program takes its place. With `npm start` running, in another console:
+
+```sh
+npm run simulator
+```
+
+It appears in *Terminales* as *Pendiente*. Once you approve it there, it sends an invented punch every 20 seconds, and they appear in *Marcaciones*. Ctrl+C stops it, and 5 minutes later the app shows it as disconnected.
+
+| Option | What it does |
+|---|---|
+| `--serial SIM0002` | Its serial number. Use a different one for each copy that runs at once |
+| `--every 5` | Seconds between punches |
+| `--days 3` | First sends the punches of the 3 days before |
+| `--repeat` | Sends each upload twice, to see that nothing is repeated |
+
+Options go after `--`:
+
+```sh
+npm run simulator -- --serial SIM0002 --every 5 --days 3
+```
+
+While the server is stopped it keeps its punches, and sends them when it returns.
+
+**It isn't proof that a real terminal works.** It follows the same two open-source servers as ours. What has to be checked with a real one is in [`docs/pending-checks.md`](docs/pending-checks.md).
+
 ## Settings and data
+
+The server opens two ports. **8080** is the API, which only this PC can reach. **8081** is for the terminals, and answers nothing else. In development only this PC reaches it too. In a real installation it has to be `0.0.0.0:8081`, so that the terminals of the local network can reach it.
 
 | What | Where |
 |---|---|

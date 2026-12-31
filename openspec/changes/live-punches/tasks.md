@@ -46,14 +46,14 @@ Groups 1 to 7 don't need the drawings, so the server can be built while the scre
 
 ## 7. Simulator (`development-setup`)
 
-- [ ] 7.1 Add `npm run simulator` with `--serial`, `--every`, `--days` and `--repeat`, and include `simulator/` in the linter and the script tests; verify with script tests against a small HTTP server: waits while it is refused, sends after being approved, keeps what wasn't answered with `OK`, and sends twice with `--repeat`
-- [ ] 7.2 Verify it against the real server on Linux, approving it with a direct request: its punches are saved once, also after stopping the server for a minute
+- [x] 7.1 Add `npm run simulator` with `--serial`, `--every`, `--days` and `--repeat`, and include `simulator/` in the linter and the script tests; verify with script tests against a small HTTP server: waits while it is refused, sends after being approved, keeps what wasn't answered with `OK`, and sends twice with `--repeat`
+- [x] 7.2 Verify it against the real server on Linux, approving it with a direct request: its punches are saved once, also after stopping the server for a minute
 - [ ] 7.3 Explain the simulator, the new port and the new setting in `README.md`, and add `ping` and the additions of proposal.md to docs/design.md; verify by following the README from a stopped system
 
 ## 8. Screens in the design project
 
-- [ ] 8.1 Have in the canvas *Asistencia screens*, page *Milestone 1*, a drawing for each screen and state listed in proposal.md, with the same names, and which navigation was chosen. **The user is drawing them.** If one is missing when group 9 starts, ask whether to wait for it or draw it; what is drawn doesn't wait for an approval. Verify by reading the live canvas and comparing it with the list
-- [ ] 8.2 Bring the design system in Claude up to date with the look and the motion of design.md, decision 9, and then the boards of *Milestone 1* that still have the earlier look. The pages *Layout*, *Type options* and *Gray options* stay as they are. Verify by reading both projects again, and by looking at an image of each changed board
+- [x] 8.1 Have in the canvas *Asistencia screens*, page *Milestone 1*, a drawing for each screen and state listed in proposal.md, with the same names, and which navigation was chosen. **The user is drawing them.** If one is missing when group 9 starts, ask whether to wait for it or draw it; what is drawn doesn't wait for an approval. Verify by reading the live canvas and comparing it with the list
+- [x] 8.2 Bring the design system in Claude up to date with the look and the motion of design.md, decision 9, and then the boards of *Milestone 1* that still have the earlier look (the user did these themselves on 2026-12-31). The pages *Layout*, *Type options* and *Gray options* stay as they are. Verify by reading both projects again, and by looking at an image of each changed board
 
 ## 9. Base of the page (`desktop-shell`, `localization`)
 

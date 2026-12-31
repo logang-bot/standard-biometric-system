@@ -45,6 +45,7 @@ server/
 simulator/                      Node, no dependencies
 src/
   lib/{dates,useNow,terminals,punches,usePunches,serverReload}.ts
+  lib/{Feed,PunchesFeed,TerminalsFeed}.ts   what is on screen, and keeping it up to date
   components/AppData.tsx        health and terminals, loaded once for every section
   components/Navigation.tsx
   components/punches/, components/terminals/
@@ -119,7 +120,7 @@ POST /iclock/cdata?SN=…&table=ATTLOG
 ```
 
 - What isn't `ATTLOG` never becomes a value in memory: its body is read in pieces and dropped. That is what keeps fingerprints out of any log or error.
-- The log has the serial number, the kind of message and the counts.
+- The log has the serial number, the kind of message and the counts. An upload over the limit is an error in it, because the terminal would send it again forever and nobody would notice.
 - **Limits:** 5 MB for an upload of punches, which is around 100,000 lines, and 30 seconds for any message.
   - The size is checked while reading the body. The kind of message is in the query, so a `tower-http` layer can't tell punches from the rest.
   - The time has two parts: a layer for the body, and the port's own listener for the headers. `axum::serve` sets no timer, so a device that sends its headers slowly would never be cut. The listener uses `hyper-util`, which axum already brings.

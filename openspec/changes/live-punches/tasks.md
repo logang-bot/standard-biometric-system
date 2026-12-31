@@ -48,7 +48,7 @@ Groups 1 to 7 don't need the drawings, so the server can be built while the scre
 
 - [x] 7.1 Add `npm run simulator` with `--serial`, `--every`, `--days` and `--repeat`, and include `simulator/` in the linter and the script tests; verify with script tests against a small HTTP server: waits while it is refused, sends after being approved, keeps what wasn't answered with `OK`, and sends twice with `--repeat`
 - [x] 7.2 Verify it against the real server on Linux, approving it with a direct request: its punches are saved once, also after stopping the server for a minute
-- [ ] 7.3 Explain the simulator, the new port and the new setting in `README.md`, and add `ping` and the additions of proposal.md to docs/design.md; verify by following the README from a stopped system
+- [x] 7.3 Explain the simulator, the new port and the new setting in `README.md`, and add `ping` and the additions of proposal.md to docs/design.md; verify by following the README from a stopped system
 
 ## 8. Screens in the design project
 
@@ -79,10 +79,10 @@ Groups 1 to 7 don't need the drawings, so the server can be built while the scre
 
 ## 12. Final check
 
-- [ ] 12.1 On Linux with `npm start` and two simulators: approve them, watch punches arrive, block one, stop the other and wait for it to be disconnected, and stop and start the server and then PostgreSQL; verify that every punch is there once and that the page updated by itself
-- [ ] 12.2 Leave *Marcaciones* open while a simulator sends 3 earlier days and repeats each upload; verify that the page keeps responding and today's list is right
+- [x] 12.1 On Linux with `npm start` and two simulators: approve them, watch punches arrive, block one, stop the other and wait for it to be disconnected, and stop and start the server and then PostgreSQL; verify that every punch is there once and that the page updated by itself
+- [x] 12.2 Leave *Marcaciones* open while a simulator sends 3 earlier days and repeats each upload; verify that the page keeps responding and today's list is right
 - [ ] 12.3 Compare the built screens with the canvas at the three sizes, and run the web-design audit on `src/`; verify there are no differences left without a reason
-- [ ] 12.4 Add to docs/pending-checks.md the checks on Windows (the simulator, both ports, the firewall's question with `0.0.0.0`) and the list of design.md for the real terminal; verify they can be followed without reading this change
+- [x] 12.4 Add to docs/pending-checks.md the checks on Windows (the simulator, both ports, the firewall's question with `0.0.0.0`) and the list of design.md for the real terminal; verify they can be followed without reading this change
 - [ ] 12.5 Run `npm test` and `openspec validate live-punches --strict`; verify both pass
 
 ## Workflow follow-up

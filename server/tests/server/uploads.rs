@@ -205,7 +205,9 @@ async fn an_upload_over_5_mb_is_refused_but_other_data_is_only_thrown_away(pool:
     approved_terminal(&pool, "SIM0001").await;
     let line = "17\t2026-12-28 08:33:10\t0\t1\n";
     let six_mb = line.repeat(6 * 1024 * 1024 / line.len());
+    let log = CapturedLog::start();
     assert_eq!(port.post(ATTLOG, six_mb.clone()).await, (413, "ERROR".into()));
+    assert!(log.text().contains("SIM0001") && log.text().contains("too large"), "{}", log.text());
     assert_eq!(count(&pool, "punches").await, 0);
     assert_eq!(port.post("/iclock/cdata?SN=SIM0001&table=ATTPHOTO", six_mb).await, (200, "OK".into()));
     assert_eq!(port.post(ATTLOG, line).await, (200, "OK: 1".into()));

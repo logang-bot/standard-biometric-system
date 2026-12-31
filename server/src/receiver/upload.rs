@@ -39,7 +39,7 @@ pub(super) async fn receive(
 
 /// The answer is `OK` only after everything is saved.
 async fn save_punches(state: &ReceiverState, terminal: &Terminal, body: Body) -> Result<String, Refusal> {
-    let bytes = whole(body, state.limits.upload_bytes).await?;
+    let bytes = whole(body, state.limits.upload_bytes).await.inspect_err(|refusal| log_if_stuck(terminal, refusal))?;
     let lines = attendance::read(&String::from_utf8_lossy(&bytes));
     let upload = Upload { terminal_id: terminal.id, punches: &lines.punches, unreadable: &lines.unreadable };
     let saved = save_upload(state.pool()?, &upload).await.map_err(|error| state.failed(error))?;
@@ -53,6 +53,14 @@ async fn whole(body: Body, limit: usize) -> Result<Bytes, Refusal> {
     collected
         .map(|collected| collected.to_bytes())
         .map_err(|error| if error.is::<LengthLimitError>() { Refusal::TooLarge } else { Refusal::Interrupted })
+}
+
+/// The terminal would send it again and again, and nobody would notice.
+fn log_if_stuck(terminal: &Terminal, refusal: &Refusal) {
+    if matches!(refusal, Refusal::TooLarge) {
+        let serial_number = &terminal.serial_number;
+        tracing::error!(serial_number, "an upload is too large, so its punches are not saved");
+    }
 }
 
 /// Without employee numbers or times, which are personal data.

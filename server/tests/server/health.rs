@@ -5,6 +5,8 @@ use axum::routing::get as on_get;
 use serde_json::json;
 use server::api::{ApiError, ApiState, router, router_with};
 use server::database::{Database, DatabaseState, MIGRATIONS};
+use server::punches::{Kind, Method};
+use server::terminals::TerminalStatus;
 use sqlx::migrate::Migrator;
 use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
 
@@ -94,4 +96,8 @@ fn the_application_knows_every_code() {
         DatabaseState::MigrationFailed,
     ];
     assert_eq!(shared["databaseStates"], json!(states));
+    assert_eq!(shared["punchKinds"], json!(Kind::ALL));
+    assert_eq!(shared["punchMethods"], json!(Method::ALL));
+    let statuses = [TerminalStatus::Pending, TerminalStatus::Approved, TerminalStatus::Blocked];
+    assert_eq!(shared["terminalStatuses"], json!(statuses));
 }

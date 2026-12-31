@@ -18,31 +18,31 @@ Groups 1 to 7 don't need the drawings, so the server can be built while the scre
 
 ## 3. Punches (`punches`)
 
-- [ ] 3.1 Save an upload in one transaction, saying how many were new and of which days; verify with Rust tests: values as sent, `0017`, unknown codes, unknown number, the instant in Bolivia's time zone, repeated, twice in one upload, two seconds apart, same time on two terminals, and 2,000 at once
-- [ ] 3.2 Give the punches of today, of a day, and of the last day before another; verify with Rust tests: order, `23:58` and `00:03`, days without punches, a late punch, and none left
+- [x] 3.1 Save an upload in one transaction, saying how many were new and of which days; verify with Rust tests: values as sent, `0017`, unknown codes, unknown number, the instant in Bolivia's time zone, repeated, twice in one upload, two seconds apart, same time on two terminals, and 2,000 at once
+- [x] 3.2 Give the punches of today, of a day, and of the last day before another; verify with Rust tests: order, `23:58` and `00:03`, days without punches, a late punch, and none left
 
 ## 4. The terminals' port (`terminal-connection`, `server-api`)
 
-- [ ] 4.1 Add the `[terminals]` setting to the server and to `server.example.toml`, and make `db:start` add it to a development file that doesn't have it; verify with Rust tests that a missing or invalid value is named, and with a script test that the rest of an existing file stays the same
-- [ ] 4.2 Open the second port, with only `/iclock/*`, and stop both ports cleanly; verify with Rust tests: `/api/punches` there is 404, `/iclock/cdata` on the API's port is 404, a port in use is named, and an upload in progress is answered before stopping
-- [ ] 4.3 Identify who calls: serial number, contact, and refusing what isn't approved; verify with Rust tests: no serial number, one that isn't valid, pending, blocked, approved after being refused, and paths with `.aspx`
-- [ ] 4.4 Answer the introduction with the options, and `getrequest`, `devicecmd` and `ping` with `OK`; verify with Rust tests that the options ask only for attendance and have Bolivia's time zone
+- [x] 4.1 Add the `[terminals]` setting to the server and to `server.example.toml`, and make `db:start` add it to a development file that doesn't have it; verify with Rust tests that a missing or invalid value is named, and with a script test that the rest of an existing file stays the same
+- [x] 4.2 Open the second port, with only `/iclock/*`, and stop both ports cleanly; verify with Rust tests: `/api/punches` there is 404, `/iclock/cdata` on the API's port is 404, a port in use is named, and an upload in progress is answered before stopping
+- [x] 4.3 Identify who calls: serial number, contact, and refusing what isn't approved; verify with Rust tests: no serial number, one that isn't valid, pending, blocked, approved after being refused, and paths with `.aspx`
+- [x] 4.4 Answer the introduction with the options, and `getrequest`, `devicecmd` and `ping` with `OK`; verify with Rust tests that the options ask only for attendance and have Bolivia's time zone
 
 ## 5. Receiving punches (`terminal-connection`)
 
-- [ ] 5.1 Read the lines of an upload into punches and unreadable lines, without a database; verify with Rust tests: line breaks of both systems, missing status and method, extra fields, date `2026-13-45`, no tabs, and over 200 characters
-- [ ] 5.2 Save the upload and answer `OK: n` only afterwards; verify with Rust tests: three punches, a damaged line, a failure in the middle that saves none, and the database lost and recovered through the TCP relay
-- [ ] 5.3 Throw away everything that isn't a punch as it arrives; verify with a Rust test that sends an invented fingerprint and `OPERLOG`, and looks for their content in the log and in every table
-- [ ] 5.4 Write only the serial number and the counts to the log; verify with a Rust test that looks for an employee number and a time in it
-- [ ] 5.5 Limit uploads to 5 MB and messages to 30 seconds, headers included; verify with Rust tests, using a short limit of time, that a slow body and slow headers are both cut, and that the server keeps answering another terminal
-- [ ] 5.6 Make a failed save check the database at once; verify with a Rust test that `unavailable` arrives without waiting for the next check
+- [x] 5.1 Read the lines of an upload into punches and unreadable lines, without a database; verify with Rust tests: line breaks of both systems, missing status and method, extra fields, date `2026-13-45`, no tabs, and over 200 characters
+- [x] 5.2 Save the upload and answer `OK: n` only afterwards; verify with Rust tests: three punches, a damaged line, a failure in the middle that saves none, and the database lost and recovered through the TCP relay
+- [x] 5.3 Throw away everything that isn't a punch as it arrives; verify with a Rust test that sends an invented fingerprint and `OPERLOG`, and looks for their content in the log and in every table
+- [x] 5.4 Write only the serial number and the counts to the log; verify with a Rust test that looks for an employee number and a time in it
+- [x] 5.5 Limit uploads to 5 MB and messages to 30 seconds, headers included; verify with Rust tests, using a short limit of time, that a slow body and slow headers are both cut, and that the server keeps answering another terminal
+- [x] 5.6 Make a failed save check the database at once; verify with a Rust test that `unavailable` arrives without waiting for the next check
 
 ## 6. API and events (`terminals`, `punches`, `live-events`)
 
-- [ ] 6.1 Add `GET /api/terminals`, `approve` and `block`, with the new error codes in `shared/server-codes.json`; verify with Rust tests the answer and code of each case, and that another web page can't approve
-- [ ] 6.2 Add `GET /api/punches` with `day` and `before`; verify with Rust tests: today, a day, one that isn't valid (400), none left, and 503 without a database
-- [ ] 6.3 Publish `punches.added` and `terminal.changed`; verify with Rust tests: one event for each upload, none for only repeated punches, the days of a large one, no employee number in it, and a new terminal
-- [ ] 6.4 Add the watcher that notices when a terminal goes silent; verify with Rust tests, using short times, that it publishes once, and that it goes on after losing the database
+- [x] 6.1 Add `GET /api/terminals`, `approve` and `block`, with the new error codes in `shared/server-codes.json`; verify with Rust tests the answer and code of each case, and that another web page can't approve
+- [x] 6.2 Add `GET /api/punches` with `day` and `before`; verify with Rust tests: today, a day, one that isn't valid (400), none left, and 503 without a database
+- [x] 6.3 Publish `punches.added` and `terminal.changed`; verify with Rust tests: one event for each upload, none for only repeated punches, the days of a large one, no employee number in it, and a new terminal
+- [x] 6.4 Add the watcher that notices when a terminal goes silent; verify with Rust tests, using short times, that it publishes once, and that it goes on after losing the database
 
 ## 7. Simulator (`development-setup`)
 

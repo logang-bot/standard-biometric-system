@@ -10,6 +10,12 @@ url = "postgres://attendance:password@127.0.0.1:5432/attendance"
 # This version only accepts an address of the same PC.
 listen = "127.0.0.1:8080"
 
+[terminals]
+# 0.0.0.0 lets the terminals of the local network reach this PC. Write this PC's
+# address and this port in the terminal's server settings (ADMS). This port
+# answers nothing but terminals.
+listen = "0.0.0.0:8081"
+
 [logs]
 # A relative folder starts at this file.
 folder = "logs"

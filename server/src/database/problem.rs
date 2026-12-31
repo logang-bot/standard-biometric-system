@@ -45,3 +45,14 @@ impl Problem {
         matches!(self, Self::Unreachable { .. })
     }
 }
+
+/// Codes of class 08 are connection errors, and 57P is a server shutting down.
+pub fn is_lost_connection(error: &sqlx::Error) -> bool {
+    match error {
+        sqlx::Error::Io(_) | sqlx::Error::PoolTimedOut | sqlx::Error::PoolClosed => true,
+        sqlx::Error::Database(database) => {
+            database.code().is_some_and(|code| code.starts_with("08") || code.starts_with("57P"))
+        }
+        _ => false,
+    }
+}

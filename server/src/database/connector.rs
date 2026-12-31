@@ -1,27 +1,34 @@
 //! The background task that keeps the database connected.
 
+use std::sync::Arc;
 use std::time::Duration;
 
 use serde_json::json;
 use sqlx::{Connection, PgConnection};
-use tokio::sync::watch;
+use tokio::sync::{Notify, watch};
 use tokio::time::{sleep, timeout};
 
 use super::problem::Problem;
 use super::{DatabaseConfig, DatabaseStatus, migrations};
 use crate::events::{DATABASE_CHANGED, EventBus};
 
+/// How the connector and the rest of the server talk to each other.
+pub(super) struct Link {
+    pub(super) status: watch::Sender<DatabaseStatus>,
+    pub(super) check_now: Arc<Notify>,
+}
+
 pub(super) struct Connector {
     config: DatabaseConfig,
     events: EventBus,
-    status: watch::Sender<DatabaseStatus>,
+    link: Link,
     last_problem: Option<Problem>,
     failures: u32,
 }
 
 impl Connector {
-    pub(super) fn new(config: DatabaseConfig, events: EventBus, status: watch::Sender<DatabaseStatus>) -> Self {
-        Self { config, events, status, last_problem: None, failures: 0 }
+    pub(super) fn new(config: DatabaseConfig, events: EventBus, link: Link) -> Self {
+        Self { config, events, link, last_problem: None, failures: 0 }
     }
 
     pub(super) async fn run(mut self) {
@@ -58,7 +65,7 @@ impl Connector {
 
     async fn watch(&self, mut connection: PgConnection) -> Problem {
         loop {
-            sleep(self.config.timing.check_every).await;
+            let _checked_early = timeout(self.config.timing.check_every, self.link.check_now.notified()).await;
             if let Err(problem) = self.check(&mut connection).await {
                 return problem;
             }
@@ -81,7 +88,7 @@ impl Connector {
     }
 
     fn change_status(&self, new: DatabaseStatus) {
-        let changed = self.status.send_if_modified(|current| {
+        let changed = self.link.status.send_if_modified(|current| {
             let changed = *current != new;
             current.clone_from(&new);
             changed

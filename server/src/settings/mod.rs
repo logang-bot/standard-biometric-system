@@ -2,6 +2,7 @@
 
 mod api_address;
 mod database_url;
+mod terminals_address;
 
 use std::path::{Path, PathBuf};
 
@@ -9,6 +10,7 @@ use serde::Deserialize;
 
 pub use api_address::ApiAddress;
 pub use database_url::DatabaseUrl;
+pub use terminals_address::TerminalsAddress;
 
 #[derive(Debug, thiserror::Error)]
 pub enum SettingsError {
@@ -23,6 +25,7 @@ pub enum SettingsError {
 pub struct Settings {
     pub database: DatabaseSettings,
     pub api: ApiSettings,
+    pub terminals: TerminalsSettings,
     pub logs: LogSettings,
 }
 
@@ -36,6 +39,12 @@ pub struct DatabaseSettings {
 #[serde(deny_unknown_fields)]
 pub struct ApiSettings {
     pub listen: ApiAddress,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TerminalsSettings {
+    pub listen: TerminalsAddress,
 }
 
 #[derive(Debug, Clone, Deserialize)]

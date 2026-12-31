@@ -4,6 +4,8 @@ mod access;
 mod error;
 mod events_ws;
 mod health;
+mod punches;
+mod terminals;
 
 use std::time::Duration;
 
@@ -11,7 +13,7 @@ use axum::Router;
 use axum::extract::Request;
 use axum::middleware::{self, Next};
 use axum::response::Response;
-use axum::routing::get;
+use axum::routing::{get, post};
 use sqlx::PgPool;
 
 use crate::database::Database;
@@ -55,6 +57,10 @@ fn endpoints() -> Router<ApiState> {
     Router::new()
         .route("/api/health", get(health::health))
         .route("/api/events", get(events_ws::events))
+        .route("/api/punches", get(punches::punches))
+        .route("/api/terminals", get(terminals::list))
+        .route("/api/terminals/{id}/approve", post(terminals::approve))
+        .route("/api/terminals/{id}/block", post(terminals::block))
 }
 
 /// Leaves out the query, which later can have personal data.

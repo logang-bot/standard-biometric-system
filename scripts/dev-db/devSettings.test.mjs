@@ -31,3 +31,20 @@ test('a new database keeps the settings changed by hand', (t) => {
   assert.match(settings, /^url = "postgres:\/\/b"$/m)
   assert.match(settings, /127\.0\.0\.1:9000/)
 })
+
+test('settings from before the terminals get their address, and the rest stays the same', (t) => {
+  const file = temporaryFile(t)
+  writeDevSettings(file, 'postgres://a')
+  const complete = readFileSync(file, 'utf8')
+  assert.match(complete, /^\[terminals\]\nlisten = "127\.0\.0\.1:8081"$/m)
+
+  const api = '[api]\nlisten = "127.0.0.1:9000"'
+  const fromBefore = `# Mine\n[database]\nurl = "postgres://a"\n\n${api}\n\n[logs]\nfolder = "other"`
+  writeFileSync(file, fromBefore)
+  writeDevSettings(file, 'postgres://a')
+  const completed = readFileSync(file, 'utf8')
+  assert.equal(completed, `${fromBefore}\n\n[terminals]\nlisten = "127.0.0.1:8081"\n`)
+
+  writeDevSettings(file, 'postgres://a')
+  assert.equal(readFileSync(file, 'utf8'), completed)
+})

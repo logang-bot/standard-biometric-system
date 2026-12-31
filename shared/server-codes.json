@@ -1,4 +1,16 @@
 {
-  "errors": ["forbidden_origin", "not_found", "bad_request", "database_unavailable", "internal"],
-  "databaseStates": ["connecting", "connected", "unavailable", "too_new", "migration_failed"]
+  "errors": [
+    "forbidden_origin",
+    "not_found",
+    "bad_request",
+    "invalid_name",
+    "name_taken",
+    "terminal_status_changed",
+    "database_unavailable",
+    "internal"
+  ],
+  "databaseStates": ["connecting", "connected", "unavailable", "too_new", "migration_failed"],
+  "terminalStatuses": ["pending", "approved", "blocked"],
+  "punchKinds": ["entry", "exit", "break_out", "break_in", "overtime_in", "overtime_out", "other"],
+  "punchMethods": ["password", "fingerprint", "card", "face", "other"]
 }

@@ -14,10 +14,13 @@ use tokio::process::Command;
 use crate::support::{api_state, unreachable_database};
 
 const URL: &str = "postgres://ana:s3cr3t-word@127.0.0.1:1/attendance";
+const FREE: &str = "127.0.0.1:0";
 
-fn write_settings(folder: &Path, listen: &str) -> std::path::PathBuf {
+/// Settings with one address for the API and another one for the terminals.
+fn write_settings(folder: &Path, [api, terminals]: [&str; 2]) -> std::path::PathBuf {
     let file = folder.join("server.toml");
-    let text = format!("database.url = \"{URL}\"\napi.listen = \"{listen}\"\nlogs.folder = \"logs\"\n");
+    let addresses = format!("api.listen = \"{api}\"\nterminals.listen = \"{terminals}\"\n");
+    let text = format!("database.url = \"{URL}\"\n{addresses}logs.folder = \"logs\"\n");
     std::fs::write(&file, text).unwrap();
     file
 }
@@ -62,11 +65,17 @@ async fn slow_server() -> RunningServer {
 #[tokio::test]
 async fn a_port_in_use_is_explained() {
     let other = TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let address = other.local_addr().unwrap().to_string();
+    let used = other.local_addr().unwrap().to_string();
+    let api = error_with([&used, FREE]).await;
+    assert!(api.contains("the API can't listen on") && api.contains(&used), "{api}");
+    let terminals = error_with([FREE, &used]).await;
+    assert!(terminals.contains("the terminals' port can't listen on") && terminals.contains(&used), "{terminals}");
+}
+
+async fn error_with(addresses: [&str; 2]) -> String {
     let folder = tempfile::tempdir().unwrap();
-    let settings = Settings::read(&write_settings(folder.path(), &address)).unwrap();
-    let error = start(settings).await.err().unwrap().to_string();
-    assert!(error.contains(&address), "{error}");
+    let settings = Settings::read(&write_settings(folder.path(), addresses)).unwrap();
+    start(settings).await.err().unwrap().to_string()
 }
 
 #[tokio::test]
@@ -80,10 +89,12 @@ async fn the_program_fails_without_its_settings() {
 #[tokio::test]
 async fn the_program_ends_well_when_the_system_stops_it() {
     let folder = tempfile::tempdir().unwrap();
-    let output = output_after_terminating(program(&write_settings(folder.path(), "127.0.0.1:0"))).await;
+    let output = output_after_terminating(program(&write_settings(folder.path(), [FREE, FREE]))).await;
     let text = text_of(&output);
     assert_eq!(output.status.code(), Some(0), "{text}");
-    assert!(text.contains("the API is listening") && text.contains("stopped"), "{text}");
+    for expected in ["the API is listening", "the terminals' port is listening", "stopped"] {
+        assert!(text.contains(expected), "it doesn't say {expected}: {text}");
+    }
     assert!(!text.contains("s3cr3t-word"), "{text}");
     assert_eq!(std::fs::read_dir(folder.path().join("logs")).unwrap().count(), 1);
 }

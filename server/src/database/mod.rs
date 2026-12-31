@@ -12,13 +12,14 @@ use std::sync::Arc;
 use sqlx::PgPool;
 use sqlx::migrate::Migrator;
 use sqlx::postgres::PgPoolOptions;
-use tokio::sync::watch;
+use tokio::sync::{Notify, watch};
 use tokio::task::AbortHandle;
 
 use crate::events::EventBus;
 use crate::settings::DatabaseUrl;
-use connector::Connector;
+use connector::{Connector, Link};
 
+pub use problem::is_lost_connection;
 pub use status::{DatabaseState, DatabaseStatus};
 pub use timing::Timing;
 
@@ -39,6 +40,7 @@ pub struct DatabaseConfig {
 pub struct Database {
     pool: PgPool,
     status: watch::Receiver<DatabaseStatus>,
+    check_now: Arc<Notify>,
     connector: Arc<ConnectorTask>,
 }
 
@@ -58,8 +60,10 @@ impl Database {
             .acquire_timeout(config.timing.answer_within)
             .connect_lazy_with(config.url.options().clone());
         let (reporter, status) = watch::channel(DatabaseStatus::connecting());
-        let connector = tokio::spawn(Connector::new(config, events, reporter).run());
-        Self { pool, status, connector: Arc::new(ConnectorTask(connector.abort_handle())) }
+        let check_now = Arc::new(Notify::new());
+        let link = Link { status: reporter, check_now: check_now.clone() };
+        let connector = tokio::spawn(Connector::new(config, events, link).run());
+        Self { pool, status, check_now, connector: Arc::new(ConnectorTask(connector.abort_handle())) }
     }
 
     pub fn status(&self) -> DatabaseStatus {
@@ -69,6 +73,11 @@ impl Database {
     /// The pool, only while the database is connected and up to date.
     pub fn pool(&self) -> Option<&PgPool> {
         (self.status().state == DatabaseState::Connected).then_some(&self.pool)
+    }
+
+    /// Finds out if the connection was lost, without waiting for the next check.
+    pub fn check_now(&self) {
+        self.check_now.notify_one();
     }
 
     pub async fn close(&self) {

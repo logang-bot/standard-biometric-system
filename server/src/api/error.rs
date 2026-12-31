@@ -6,6 +6,8 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use serde_json::json;
 
+use crate::database::is_lost_connection;
+
 /// `code` is stable, and the application chooses the Spanish text from it.
 #[derive(Debug, thiserror::Error)]
 pub enum ApiError {
@@ -15,6 +17,12 @@ pub enum ApiError {
     NotFound,
     #[error("the request is not valid: {0}")]
     BadRequest(String),
+    #[error("the name must have 1 to 60 characters")]
+    InvalidName,
+    #[error("another approved terminal has this name")]
+    NameTaken,
+    #[error("the state of the terminal had already changed")]
+    TerminalStatusChanged,
     #[error("the database is not connected")]
     DatabaseUnavailable,
     /// The detail goes to the log, never to the client.
@@ -24,14 +32,25 @@ pub enum ApiError {
 
 impl ApiError {
     /// Every code, for the application's test of its texts.
-    pub const CODES: [&str; 5] =
-        ["forbidden_origin", "not_found", "bad_request", "database_unavailable", "internal"];
+    pub const CODES: [&str; 8] = [
+        "forbidden_origin",
+        "not_found",
+        "bad_request",
+        "invalid_name",
+        "name_taken",
+        "terminal_status_changed",
+        "database_unavailable",
+        "internal",
+    ];
 
     fn status_and_code(&self) -> (StatusCode, &'static str) {
         match self {
             Self::ForbiddenOrigin => (StatusCode::FORBIDDEN, "forbidden_origin"),
             Self::NotFound => (StatusCode::NOT_FOUND, "not_found"),
             Self::BadRequest(_) => (StatusCode::BAD_REQUEST, "bad_request"),
+            Self::InvalidName => (StatusCode::BAD_REQUEST, "invalid_name"),
+            Self::NameTaken => (StatusCode::CONFLICT, "name_taken"),
+            Self::TerminalStatusChanged => (StatusCode::CONFLICT, "terminal_status_changed"),
             Self::DatabaseUnavailable => (StatusCode::SERVICE_UNAVAILABLE, "database_unavailable"),
             Self::Internal(_) => (StatusCode::INTERNAL_SERVER_ERROR, "internal"),
         }
@@ -40,7 +59,7 @@ impl ApiError {
 
 impl From<sqlx::Error> for ApiError {
     fn from(error: sqlx::Error) -> Self {
-        Self::Internal(error.to_string())
+        if is_lost_connection(&error) { Self::DatabaseUnavailable } else { Self::Internal(error.to_string()) }
     }
 }
 

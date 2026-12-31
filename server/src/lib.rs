@@ -5,6 +5,8 @@ pub mod api;
 pub mod database;
 pub mod events;
 pub mod logging;
+pub mod punches;
+pub mod receiver;
 pub mod settings;
 pub mod startup;
 pub mod terminals;

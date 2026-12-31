@@ -7,7 +7,8 @@ const SECRET: &str = "s3cr3t-word";
 const URL: &str = "postgres://ana:s3cr3t-word@127.0.0.1:5432/attendance";
 
 fn text(url: &str, listen: &str) -> String {
-    format!("[database]\nurl = \"{url}\"\n[api]\nlisten = \"{listen}\"\n[logs]\nfolder = \"logs\"\n")
+    let terminals = "[terminals]\nlisten = \"0.0.0.0:8081\"\n";
+    format!("[database]\nurl = \"{url}\"\n[api]\nlisten = \"{listen}\"\n{terminals}[logs]\nfolder = \"logs\"\n")
 }
 
 fn written(text: &str) -> (TempDir, PathBuf) {
@@ -30,6 +31,7 @@ fn valid_settings_are_read() {
     let (folder, file) = written(&text(URL, "127.0.0.1:9000"));
     let settings = Settings::read(&file).unwrap();
     assert_eq!(settings.api.listen.socket_address().to_string(), "127.0.0.1:9000");
+    assert_eq!(settings.terminals.listen.socket_address().to_string(), "0.0.0.0:8081");
     assert_eq!(settings.logs.folder, folder.path().join("logs"));
     assert_eq!(settings.database.url.options().get_port(), 5432);
 }
@@ -54,6 +56,17 @@ fn a_wrong_setting_is_named() {
     assert!(network.contains("api.listen: this version only accepts an address of the same PC"), "{network}");
     let misspelt = error_of(&text(URL, "127.0.0.1:8080").replace("listen", "lisen"));
     assert!(misspelt.contains("lisen"), "{misspelt}");
+}
+
+#[test]
+fn the_address_for_the_terminals_is_required() {
+    let valid = text(URL, "127.0.0.1:8080");
+    let from_before = error_of(&valid.replace("[terminals]\nlisten = \"0.0.0.0:8081\"\n", ""));
+    assert!(from_before.contains("missing field `terminals`"), "{from_before}");
+    let empty = error_of(&valid.replace("listen = \"0.0.0.0:8081\"\n", ""));
+    assert!(empty.contains("terminals: missing field `listen`"), "{empty}");
+    let port = error_of(&valid.replace(":8081", ":99999"));
+    assert!(port.contains("terminals.listen: must be an IP address and a port, such as 0.0.0.0:8081"), "{port}");
 }
 
 #[test]

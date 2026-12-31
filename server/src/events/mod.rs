@@ -12,6 +12,8 @@ pub use envelope::Event;
 pub const HELLO: &str = "hello";
 pub const RESYNC: &str = "resync";
 pub const DATABASE_CHANGED: &str = "database.changed";
+pub const PUNCHES_ADDED: &str = "punches.added";
+pub const TERMINAL_CHANGED: &str = "terminal.changed";
 
 /// Events kept for a client that is slow to read them.
 pub const KEPT_FOR_EACH_CLIENT: usize = 256;

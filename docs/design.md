@@ -49,8 +49,8 @@ Status is **Planned**, **In progress** or **Built**. It is updated when an OpenS
 | # | Feature | What it does | Milestone | Status |
 |---|---|---|---|---|
 | F1 | **Live punches** | Receives each punch and shows it immediately | 1 | Built |
-| F2 | **Users and roles** | First-time setup, login, and admin / HR / read-only access | 2 | In progress |
-| F3 | **Activity history** | Who changed what, and when | 2 | In progress |
+| F2 | **Users and roles** | First-time setup, login, and admin / HR / read-only access | 2 | Built |
+| F3 | **Activity history** | Who changed what, and when | 2 | Built |
 | F4 | **Employees** | Their records, terminal numbers, and whether they still work here | 3 | Planned |
 | F5 | **Terminals** | Approval, connection status, Ministry authorisation and expiry warning | 3 | Planned |
 | F6 | **Unassigned punches** | Punches with an unknown number, for HR to assign | 3 | Planned |
@@ -71,9 +71,7 @@ Status is **Planned**, **In progress** or **Built**. It is updated when an OpenS
 
 Milestone 1 includes a basic version of approving a terminal, because F1 needs it. F5 completes it.
 
-**Two limits on use**
-- No real employee data goes in before milestone 2, because until then there is no login.
-- The company doesn't rely on the app before milestone 6, because until then there are no backups.
+**One limit on use:** the company doesn't rely on the app before milestone 6, because until then there are no backups.
 
 ## 4. Users and roles
 

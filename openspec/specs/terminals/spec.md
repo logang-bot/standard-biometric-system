@@ -32,22 +32,22 @@ At most 20 terminals SHALL be pending at the same time. While there are 20, anot
 - **THEN** it is added as pending
 
 ### Requirement: Approving a terminal
-A user SHALL be able to approve a pending or blocked terminal by giving it a name. Before confirming, the user SHALL see its serial number, to compare it with the label on the device.
+An admin SHALL be able to approve a pending or blocked terminal by giving it a name. Before confirming, the admin SHALL see its serial number, to compare it with the label on the device.
 
 #### Scenario: Approve
 - **GIVEN** a terminal is pending
-- **WHEN** the user compares its serial number, writes *Entrada principal* and confirms
+- **WHEN** the admin compares its serial number, writes *Entrada principal* and confirms
 - **THEN** it is shown as *Aprobado* with that name, and its punches are accepted from then on
 
 #### Scenario: Approve a blocked one
 - **GIVEN** a terminal is blocked
-- **WHEN** the user approves it with a name
+- **WHEN** the admin approves it with a name
 - **THEN** its punches are accepted again
 
 #### Scenario: Already approved
 - **GIVEN** another window has approved the terminal
-- **WHEN** the user confirms its approval in this one
-- **THEN** nothing changes, and the user is told that its state had already changed and sees the current one
+- **WHEN** the admin confirms its approval in this one
+- **THEN** nothing changes, and the admin is told that its state had already changed and sees the current one
 
 ### Requirement: Names of terminals
 A name SHALL have 1 to 60 characters, without counting spaces at its ends, and SHALL be different from the names of the other approved terminals, whether in capitals or not.
@@ -67,15 +67,15 @@ A name SHALL have 1 to 60 characters, without counting spaces at its ends, and S
 - **THEN** it is approved
 
 ### Requirement: Blocking a terminal
-A user SHALL be able to block a pending or approved terminal, after confirming it. Blocking SHALL NOT change or hide the punches it already sent.
+An admin SHALL be able to block a pending or approved terminal, after confirming it. Blocking SHALL NOT change or hide the punches it already sent.
 
 #### Scenario: Block an approved terminal
 - **GIVEN** an approved terminal has sent punches
-- **WHEN** the user blocks it and confirms
+- **WHEN** the admin blocks it and confirms
 - **THEN** it is shown as *Bloqueado*, its new messages are refused, and its earlier punches are still in the list
 
 #### Scenario: Change of mind
-- **WHEN** the user opens the confirmation and cancels
+- **WHEN** the admin opens the confirmation and cancels
 - **THEN** the terminal keeps its state
 
 ### Requirement: Last contact
@@ -108,7 +108,7 @@ An approved terminal SHALL be connected while its last contact is less than 5 mi
 - **THEN** that terminal is shown as disconnected since its last contact
 
 ### Requirement: Terminals section
-The *Terminales* section SHALL show every terminal with its serial number, its name if it has one, its state in words and its last contact. Pending ones SHALL come first. A new terminal SHALL appear by itself.
+The *Terminales* section SHALL show every terminal with its serial number, its name if it has one, its state in words and its last contact. Pending ones SHALL come first. A new terminal SHALL appear by itself. Only an admin SHALL see the buttons to approve and block.
 
 #### Scenario: No terminals
 - **GIVEN** no terminal has ever contacted the server
@@ -124,14 +124,24 @@ The *Terminales* section SHALL show every terminal with its serial number, its n
 - **WHEN** the list of terminals can't be loaded
 - **THEN** the section says so in Spanish and lets the user try again
 
+#### Scenario: Without permission to approve
+- **GIVEN** a terminal is pending
+- **WHEN** a user of HR or read-only opens *Terminales*
+- **THEN** they see it as *Pendiente*, without buttons, and the section says that an admin has to approve it
+
 ### Requirement: Pending terminals are noticed
-While a terminal is pending, the navigation SHALL show how many there are next to *Terminales*, wherever the user is.
+While a terminal is pending, the navigation of an admin SHALL show how many there are next to *Terminales*, wherever they are. Other users SHALL NOT see the number, because they can't approve them.
 
 #### Scenario: One pending
-- **GIVEN** the user is in *Marcaciones*
+- **GIVEN** an admin is in *Marcaciones*
 - **WHEN** a new terminal appears
 - **THEN** the navigation shows a 1 next to *Terminales*
 
 #### Scenario: None left
 - **WHEN** the only pending terminal is approved or blocked
 - **THEN** the number is no longer there
+
+#### Scenario: Not an admin
+- **GIVEN** a terminal is pending
+- **WHEN** a user of HR looks at the navigation
+- **THEN** there is no number next to *Terminales*

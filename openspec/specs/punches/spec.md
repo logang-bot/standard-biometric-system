@@ -73,7 +73,7 @@ The *Marcaciones* section SHALL show today's punches with the newest first, and 
 - **THEN** each one is under its own day
 
 #### Scenario: The day changes with the section open
-- **GIVEN** the section was left open during the night
+- **GIVEN** a user has the section open and is using it shortly before midnight
 - **WHEN** midnight passes
 - **THEN** within a minute *today* is the new day, and the earlier punches are under the previous one
 
@@ -139,8 +139,13 @@ When there are no punches today, *Marcaciones* SHALL say why, as far as it is kn
 
 #### Scenario: Waiting for approval
 - **GIVEN** the only terminal is pending
-- **WHEN** the user opens *Marcaciones*
-- **THEN** it says that a terminal is waiting for approval, and takes the user to *Terminales*
+- **WHEN** an admin opens *Marcaciones*
+- **THEN** it says that a terminal is waiting for approval, and takes the admin to *Terminales*
+
+#### Scenario: Waiting for someone else's approval
+- **GIVEN** the only terminal is pending
+- **WHEN** a user of HR or read-only opens *Marcaciones*
+- **THEN** it says that an admin has to approve the terminal, without a button to do it
 
 #### Scenario: Nobody yet
 - **GIVEN** an approved terminal is connected and today has no punches

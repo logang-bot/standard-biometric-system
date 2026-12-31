@@ -87,7 +87,7 @@ The server SHALL accept requests made by a web page only from the application's 
 - **THEN** the response is 403 with code `forbidden_origin`
 
 ### Requirement: Health endpoint
-`GET /api/health` SHALL answer with status 200 whenever the server is running. The answer SHALL have the server's version, the database's state and, when it is connected, its schema version.
+`GET /api/health` SHALL answer with status 200 whenever the server is running, without needing a session. The answer SHALL have the server's version, the database's state and, when it is connected, its schema version.
 
 #### Scenario: Database connected
 - **WHEN** the health endpoint is called while the database is connected
@@ -96,6 +96,10 @@ The server SHALL accept requests made by a web page only from the application's 
 #### Scenario: Database unavailable
 - **WHEN** the health endpoint is called while the database is stopped
 - **THEN** the response is 200 with the state `unavailable` and no schema version
+
+#### Scenario: Nobody has logged in
+- **WHEN** the health endpoint is called without a session
+- **THEN** the response is the same, and has nothing about users, terminals or punches
 
 ### Requirement: One error format
 Every error response SHALL be a JSON `error` object with a stable `code` and a `message` for developers. Unexpected failures SHALL have status 500 and code `internal`, with the details only in the server's log.

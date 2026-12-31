@@ -11,3 +11,4 @@ mod punches;
 mod settings;
 mod stopping;
 mod support;
+mod terminals;

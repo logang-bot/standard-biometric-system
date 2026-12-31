@@ -7,6 +7,7 @@ pub mod events;
 pub mod logging;
 pub mod settings;
 pub mod startup;
+pub mod terminals;
 
 /// Reported by the health endpoint and in every `hello`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

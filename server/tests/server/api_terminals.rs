@@ -4,6 +4,7 @@ use server::terminals::{TerminalName, TerminalStatus, approve, list, record_cont
 use sqlx::PgPool;
 
 use crate::support::api_side::{ApiPort, code, events_so_far, next_event, post};
+use crate::support::people::actor_in;
 use crate::support::data::approved_terminal;
 use crate::support::{api_state, unreachable_database};
 
@@ -74,7 +75,7 @@ async fn each_reason_not_to_approve_has_its_code(pool: PgPool) {
 async fn a_terminal_that_had_already_changed_or_does_not_exist_has_its_code(pool: PgPool) {
     let mut api = ApiPort::open(&pool).await;
     let id = pending(&pool, "SIM0001").await;
-    approve(&pool, id, &TerminalName::parse("Entrada").unwrap()).await.unwrap();
+    approve(&actor_in(&pool).await, id, &TerminalName::parse("Entrada").unwrap()).await.unwrap();
     let late = api.post(&format!("/api/terminals/{id}/approve"), r#"{ "name": "Otra" }"#).await;
     assert_eq!(code(&late), (409, "terminal_status_changed"));
     assert_eq!(code(&api.post("/api/terminals/999/block", "").await), (404, "not_found"));

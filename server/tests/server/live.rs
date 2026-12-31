@@ -10,6 +10,7 @@ use server::terminals::{Watcher, block};
 use sqlx::PgPool;
 
 use crate::support::api_side::{events_so_far, next_event};
+use crate::support::people::actor_in;
 use crate::support::data::approved_terminal;
 use crate::support::relay::Relay;
 use crate::support::terminal_side::TerminalsPort;
@@ -105,7 +106,7 @@ async fn a_blocked_terminal_is_not_announced_as_silent(pool: PgPool) {
     let terminal = approved_terminal(&pool, "SIM0001").await;
     let mut watcher = Watcher::new(database, events);
     watcher.look().await;
-    block(&pool, terminal.id).await.unwrap();
+    block(&actor_in(&pool).await, terminal.id).await.unwrap();
     watcher.look().await;
     assert!(events_so_far(&mut received).is_empty());
 }

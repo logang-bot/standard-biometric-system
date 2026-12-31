@@ -91,6 +91,26 @@ async fn a_database_of_a_newer_server_is_not_changed(_: PgPoolOptions, options: 
     assert_eq!(value::<i64>(&options, columns).await, 1);
 }
 
+#[sqlx::test(migrations = false)]
+async fn a_database_from_before_the_users_keeps_its_terminals_and_punches(_: PgPoolOptions, options: PgConnectOptions) {
+    let before_users = [
+        ("0001_baseline.sql", include_str!("../../migrations/0001_baseline.sql")),
+        ("0002_terminals_and_punches.sql", include_str!("../../migrations/0002_terminals_and_punches.sql")),
+    ];
+    upgrade(&options, &before_users, DatabaseState::Connected).await;
+    let mut connection = PgConnection::connect_with(&options).await.unwrap();
+    let punch = "WITH terminal AS (INSERT INTO terminals (serial_number) VALUES ('SIM0001') RETURNING id)
+        INSERT INTO punches (terminal_id, employee_number, local_time, instant)
+        SELECT id, '17', '2026-12-28 08:33:10', now() FROM terminal";
+    sqlx::query(punch).execute(&mut connection).await.unwrap();
+
+    reaches(&connect(options.clone(), &MIGRATIONS), DatabaseState::Connected).await;
+    assert_eq!(applied(&options).await, [1, 2, 3]);
+    assert_eq!(value::<String>(&options, "SELECT serial_number FROM terminals").await, "SIM0001");
+    assert_eq!(value::<String>(&options, "SELECT employee_number FROM punches").await, "17");
+    assert_eq!(value::<i64>(&options, "SELECT count(*) FROM users").await, 0);
+}
+
 const OLDER_WITHOUT_AGE: (&str, &str) = ("0003_note.sql", "SELECT 1;");
 
 #[sqlx::test(migrations = false)]

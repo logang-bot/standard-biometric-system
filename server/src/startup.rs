@@ -1,6 +1,7 @@
 //! Starting and stopping the server.
 
 use std::net::SocketAddr;
+use std::sync::Arc;
 use std::time::Duration;
 
 use axum::Router;
@@ -9,6 +10,7 @@ use tokio::sync::watch;
 use tokio::task::{AbortHandle, JoinHandle};
 use tokio::time::timeout;
 
+use crate::access::Checks;
 use crate::api::{self, ApiState};
 use crate::database::{Database, DatabaseConfig, MIGRATIONS, Timing};
 use crate::events::{EventBus, KEPT_FOR_EACH_CLIENT};
@@ -99,7 +101,8 @@ fn receiver_state(database: Database, events: EventBus) -> ReceiverState {
 
 fn api_state(database: Database, events: EventBus) -> ApiState {
     let allowed_origins = api::allowed_origins(cfg!(debug_assertions));
-    ApiState { database, events, ping_every: PING_EVERY, allowed_origins }
+    let checks = Arc::new(Checks::default());
+    ApiState { database, events, checks, ping_every: PING_EVERY, allowed_origins }
 }
 
 /// Serves the API on a listener that is already open.

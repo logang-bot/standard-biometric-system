@@ -1,7 +1,9 @@
-use sqlx::PgPool;
+use serde_json::{Value, json};
+use sqlx::PgTransaction;
 
 use super::terminal::with_terminal_columns;
-use super::{Terminal, TerminalName};
+use super::{Terminal, TerminalName, TerminalStatus};
+use crate::activity::{Action, Actor, Change, Record, record};
 
 const NAMES_OF_APPROVED_TERMINALS: &str = "terminals_approved_name";
 
@@ -25,30 +27,54 @@ impl From<sqlx::Error> for ChangeError {
 }
 
 /// Accepts the punches of a pending or blocked terminal from now on.
-pub async fn approve(pool: &PgPool, id: i64, name: &TerminalName) -> Result<Terminal, ChangeError> {
+pub async fn approve(actor: &Actor<'_>, id: i64, name: &TerminalName) -> Result<Terminal, ChangeError> {
     let update = with_terminal_columns!(
-        "UPDATE terminals SET status = 'approved', name = $2
-         WHERE id = $1 AND status IN ('pending', 'blocked') RETURNING",
+        "UPDATE terminals SET status = 'approved', name = $2 WHERE id = $1 RETURNING",
         ""
     );
-    let changed = sqlx::query_as(update).bind(id).bind(name.as_str()).fetch_optional(pool).await?;
-    changed_or_why_not(pool, id, changed).await
+    let mut transaction = actor.pool.begin().await?;
+    let before = locked_unless(&mut transaction, id, TerminalStatus::Approved).await?;
+    let after = sqlx::query_as(update).bind(id).bind(name.as_str()).fetch_one(&mut *transaction).await?;
+    record_change(&mut transaction, actor.user_id, [&before, &after]).await?;
+    transaction.commit().await?;
+    Ok(after)
 }
 
 /// Refuses everything a pending or approved terminal sends from now on.
-pub async fn block(pool: &PgPool, id: i64) -> Result<Terminal, ChangeError> {
-    let update = with_terminal_columns!(
-        "UPDATE terminals SET status = 'blocked' WHERE id = $1 AND status IN ('pending', 'approved') RETURNING",
-        ""
-    );
-    let changed = sqlx::query_as(update).bind(id).fetch_optional(pool).await?;
-    changed_or_why_not(pool, id, changed).await
+pub async fn block(actor: &Actor<'_>, id: i64) -> Result<Terminal, ChangeError> {
+    let update = with_terminal_columns!("UPDATE terminals SET status = 'blocked' WHERE id = $1 RETURNING", "");
+    let mut transaction = actor.pool.begin().await?;
+    let before = locked_unless(&mut transaction, id, TerminalStatus::Blocked).await?;
+    let after = sqlx::query_as(update).bind(id).fetch_one(&mut *transaction).await?;
+    record_change(&mut transaction, actor.user_id, [&before, &after]).await?;
+    transaction.commit().await?;
+    Ok(after)
 }
 
-async fn changed_or_why_not(pool: &PgPool, id: i64, changed: Option<Terminal>) -> Result<Terminal, ChangeError> {
-    if let Some(terminal) = changed {
-        return Ok(terminal);
-    }
-    let exists = sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM terminals WHERE id = $1)").bind(id);
-    Err(if exists.fetch_one(pool).await? { ChangeError::StatusChanged } else { ChangeError::NotFound })
+/// The terminal as it is now, and nobody else can change it meanwhile.
+async fn locked_unless(
+    transaction: &mut PgTransaction<'_>,
+    id: i64,
+    unwanted: TerminalStatus,
+) -> Result<Terminal, ChangeError> {
+    let lock = with_terminal_columns!("SELECT", "FROM terminals WHERE id = $1 FOR UPDATE");
+    let terminal: Option<Terminal> = sqlx::query_as(lock).bind(id).fetch_optional(&mut **transaction).await?;
+    let terminal = terminal.ok_or(ChangeError::NotFound)?;
+    if terminal.status == unwanted { Err(ChangeError::StatusChanged) } else { Ok(terminal) }
+}
+
+async fn record_change(
+    transaction: &mut PgTransaction<'_>,
+    actor_id: i64,
+    [before, after]: [&Terminal; 2],
+) -> Result<(), sqlx::Error> {
+    let is_approved = after.status == TerminalStatus::Approved;
+    let action = if is_approved { Action::TerminalApproved } else { Action::TerminalBlocked };
+    let subject = Some(after.name.as_ref().unwrap_or(&after.serial_number).as_str());
+    let change = Change::between(&what_is_recorded(before), &what_is_recorded(after));
+    record(transaction, actor_id, Record { action, subject, change }).await
+}
+
+fn what_is_recorded(terminal: &Terminal) -> Value {
+    json!({ "name": terminal.name, "status": terminal.status })
 }

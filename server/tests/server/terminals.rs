@@ -2,6 +2,8 @@ use server::terminals::{ChangeError, MOST_PENDING, Terminal, TerminalName, Termi
 use server::terminals::{approve, block, list, record_contact};
 use sqlx::PgPool;
 
+use crate::support::people::actor_in;
+
 fn name(text: &str) -> TerminalName {
     TerminalName::parse(text).unwrap()
 }
@@ -12,7 +14,7 @@ async fn contact(pool: &PgPool, serial_number: &str) -> Terminal {
 
 async fn approved(pool: &PgPool, serial_number: &str, called: &str) -> Terminal {
     let id = contact(pool, serial_number).await.id;
-    approve(pool, id, &name(called)).await.unwrap()
+    approve(&actor_in(pool).await, id, &name(called)).await.unwrap()
 }
 
 async fn last_contact_was(pool: &PgPool, ago: &str) {
@@ -47,8 +49,9 @@ async fn another_contact_only_changes_when_it_was(pool: PgPool) {
 
 #[sqlx::test]
 async fn a_blocked_terminal_also_keeps_its_last_contact(pool: PgPool) {
+    let actor = actor_in(&pool).await;
     let id = contact(&pool, "SIM0001").await.id;
-    let blocked = block(&pool, id).await.unwrap();
+    let blocked = block(&actor, id).await.unwrap();
     last_contact_was(&pool, "1 hour").await;
     let again = contact(&pool, "SIM0001").await;
     assert_eq!(again.status, TerminalStatus::Blocked);
@@ -57,12 +60,13 @@ async fn a_blocked_terminal_also_keeps_its_last_contact(pool: PgPool) {
 
 #[sqlx::test]
 async fn there_is_a_limit_of_pending_terminals(pool: PgPool) {
+    let actor = actor_in(&pool).await;
     let pending = fill_with_pending(&pool).await;
     assert_eq!(record_contact(&pool, "ONE-TOO-MANY").await.unwrap(), None);
     assert_eq!(list(&pool).await.unwrap().len(), pending.len());
     contact(&pool, "SIM0000").await;
 
-    block(&pool, pending[0].id).await.unwrap();
+    block(&actor, pending[0].id).await.unwrap();
     assert_eq!(contact(&pool, "ONE-TOO-MANY").await.status, TerminalStatus::Pending);
 }
 
@@ -83,26 +87,28 @@ async fn first_contacts_at_once_respect_the_limit_and_add_each_terminal_once(poo
 
 #[sqlx::test]
 async fn pending_and_blocked_terminals_can_be_approved(pool: PgPool) {
+    let actor = actor_in(&pool).await;
     let id = contact(&pool, "SIM0001").await.id;
-    let first = approve(&pool, id, &name("  Entrada principal ")).await.unwrap();
+    let first = approve(&actor, id, &name("  Entrada principal ")).await.unwrap();
     assert_eq!((first.status, first.name.as_deref()), (TerminalStatus::Approved, Some("Entrada principal")));
-    let blocked = block(&pool, id).await.unwrap();
+    let blocked = block(&actor, id).await.unwrap();
     assert_eq!((blocked.status, blocked.name.as_deref()), (TerminalStatus::Blocked, Some("Entrada principal")));
-    let again = approve(&pool, id, &name("Puerta trasera")).await.unwrap();
+    let again = approve(&actor, id, &name("Puerta trasera")).await.unwrap();
     assert_eq!((again.status, again.name.as_deref()), (TerminalStatus::Approved, Some("Puerta trasera")));
 }
 
 #[sqlx::test]
 async fn a_change_that_someone_else_already_made_is_refused(pool: PgPool) {
+    let actor = actor_in(&pool).await;
     let terminal = approved(&pool, "SIM0001", "Entrada").await;
-    let late = approve(&pool, terminal.id, &name("Otra")).await;
+    let late = approve(&actor, terminal.id, &name("Otra")).await;
     assert!(matches!(late, Err(ChangeError::StatusChanged)), "{late:?}");
     assert_eq!(list(&pool).await.unwrap()[0].name.as_deref(), Some("Entrada"));
 
-    block(&pool, terminal.id).await.unwrap();
-    let late = block(&pool, terminal.id).await;
+    block(&actor, terminal.id).await.unwrap();
+    let late = block(&actor, terminal.id).await;
     assert!(matches!(late, Err(ChangeError::StatusChanged)), "{late:?}");
-    let unknown = block(&pool, 999).await;
+    let unknown = block(&actor, 999).await;
     assert!(matches!(unknown, Err(ChangeError::NotFound)), "{unknown:?}");
 }
 
@@ -117,10 +123,11 @@ fn a_name_has_1_to_60_characters() {
 
 #[sqlx::test]
 async fn two_approved_terminals_cannot_share_a_name(pool: PgPool) {
+    let actor = actor_in(&pool).await;
     approved(&pool, "SIM0001", "Almacén").await;
     let other = contact(&pool, "SIM0002").await;
     for same in ["Almacén", "ALMACÉN", " almacén "] {
-        let taken = approve(&pool, other.id, &name(same)).await;
+        let taken = approve(&actor, other.id, &name(same)).await;
         assert!(matches!(taken, Err(ChangeError::NameTaken)), "{same}: {taken:?}");
     }
     assert_eq!(contact(&pool, "SIM0002").await.status, TerminalStatus::Pending);
@@ -128,10 +135,11 @@ async fn two_approved_terminals_cannot_share_a_name(pool: PgPool) {
 
 #[sqlx::test]
 async fn a_replacement_can_have_the_name_of_a_blocked_terminal(pool: PgPool) {
+    let actor = actor_in(&pool).await;
     let old = approved(&pool, "SIM0001", "Entrada principal").await;
-    block(&pool, old.id).await.unwrap();
+    block(&actor, old.id).await.unwrap();
     approved(&pool, "SIM0002", "Entrada principal").await;
-    let taken = approve(&pool, old.id, &name("Entrada principal")).await;
+    let taken = approve(&actor, old.id, &name("Entrada principal")).await;
     assert!(matches!(taken, Err(ChangeError::NameTaken)), "{taken:?}");
 }
 
@@ -147,8 +155,9 @@ async fn an_approved_terminal_is_connected_for_5_minutes(pool: PgPool) {
 
 #[sqlx::test]
 async fn pending_terminals_come_first_with_the_newest_on_top(pool: PgPool) {
+    let actor = actor_in(&pool).await;
     let blocked = contact(&pool, "BLOCKED").await;
-    block(&pool, blocked.id).await.unwrap();
+    block(&actor, blocked.id).await.unwrap();
     approved(&pool, "BACK", "Puerta trasera").await;
     approved(&pool, "FRONT", "Entrada principal").await;
     contact(&pool, "OLDER").await;

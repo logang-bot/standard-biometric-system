@@ -8,6 +8,7 @@ use sqlx::PgPool;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 
+use crate::support::people::actor_in;
 use crate::support::data::approved_terminal;
 use crate::support::log::CapturedLog;
 use crate::support::terminal_side::{SHORT_LIMITS, TerminalsPort};
@@ -61,7 +62,7 @@ async fn a_pending_terminal_is_refused_from_its_first_message_until_it_is_approv
     let pending = list(&pool).await.unwrap();
     assert_eq!((pending.len(), pending[0].status), (1, TerminalStatus::Pending));
 
-    approve(&pool, pending[0].id, &TerminalName::parse("Entrada").unwrap()).await.unwrap();
+    approve(&actor_in(&pool).await, pending[0].id, &TerminalName::parse("Entrada").unwrap()).await.unwrap();
     assert_eq!(port.get("/iclock/cdata?SN=SIM0001&options=all").await.0, 200);
 }
 
@@ -69,7 +70,7 @@ async fn a_pending_terminal_is_refused_from_its_first_message_until_it_is_approv
 async fn a_blocked_terminal_is_refused_and_its_contact_is_kept(pool: PgPool) {
     let port = TerminalsPort::open(&pool).await;
     let terminal = approved_terminal(&pool, "SIM0001").await;
-    let blocked = block(&pool, terminal.id).await.unwrap();
+    let blocked = block(&actor_in(&pool).await, terminal.id).await.unwrap();
     let answer = port.post("/iclock/cdata?SN=SIM0001&table=ATTLOG", "17\t2026-12-28 08:33:10\t0\t1").await;
     assert!(is(&answer, REFUSED), "{answer:?}");
     let saved: i64 = sqlx::query_scalar("SELECT count(*) FROM punches").fetch_one(&pool).await.unwrap();

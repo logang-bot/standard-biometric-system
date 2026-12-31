@@ -1,14 +1,13 @@
-const LONGEST: usize = 60;
-
 #[derive(Debug, PartialEq, Eq, thiserror::Error)]
-#[error("a name must have 1 to 60 characters")]
+#[error("the name is empty or too long")]
 pub struct InvalidName;
 
-/// The name of an approved terminal, without spaces at its ends.
+/// What someone calls a terminal, a person or the company, without spaces at
+/// its ends.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TerminalName(String);
+pub struct Name<const LONGEST: usize>(String);
 
-impl TerminalName {
+impl<const LONGEST: usize> Name<LONGEST> {
     pub fn parse(text: &str) -> Result<Self, InvalidName> {
         let name = text.trim();
         let has_valid_length = (1..=LONGEST).contains(&name.chars().count());

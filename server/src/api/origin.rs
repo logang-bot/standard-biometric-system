@@ -1,5 +1,5 @@
-//! Who may call the API until there is a login: programs of this PC and the
-//! application's own window, but no other web page.
+//! From where the API can be called: programs of this PC and the application's
+//! own window, but no other web page.
 
 use std::net::IpAddr;
 
@@ -10,7 +10,7 @@ use axum::middleware::Next;
 use axum::response::Response;
 use tower_http::cors::{AllowOrigin, CorsLayer};
 
-use super::{ApiError, ApiState};
+use super::{ApiError, ApiState, code};
 
 const WINDOW_ON_LINUX: &str = "tauri://localhost";
 const WINDOW_ON_WINDOWS: &str = "http://tauri.localhost";
@@ -39,7 +39,7 @@ pub(super) async fn only_this_application(
 ) -> Result<Response, ApiError> {
     let headers = request.headers();
     if !comes_from_allowed_origin(headers, &state.allowed_origins) || !was_sent_to_this_pc(headers) {
-        return Err(ApiError::ForbiddenOrigin);
+        return Err(code::FORBIDDEN_ORIGIN.into());
     }
     Ok(next.run(request).await)
 }

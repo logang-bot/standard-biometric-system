@@ -1,9 +1,12 @@
 pub mod api_side;
+pub mod channel;
 pub mod data;
 pub mod log;
+pub mod people;
 pub mod relay;
 pub mod terminal_side;
 
+use std::sync::Arc;
 use std::time::Duration;
 
 use axum::body::Body;
@@ -12,6 +15,7 @@ use axum::response::Response;
 use axum::Router;
 use http_body_util::BodyExt;
 use serde_json::Value;
+use server::access::Checks;
 use server::api::{ApiState, allowed_origins};
 use server::database::{Database, DatabaseConfig, DatabaseState, MIGRATIONS, Timing};
 use server::events::EventBus;
@@ -61,6 +65,7 @@ pub fn api_state(database: Database) -> ApiState {
     ApiState {
         database,
         events: EventBus::new(16),
+        checks: Arc::new(Checks::default()),
         ping_every: Duration::from_secs(20),
         allowed_origins: allowed_origins(true),
     }

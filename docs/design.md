@@ -49,8 +49,8 @@ Status is **Planned**, **In progress** or **Built**. It is updated when an OpenS
 | # | Feature | What it does | Milestone | Status |
 |---|---|---|---|---|
 | F1 | **Live punches** | Receives each punch and shows it immediately | 1 | Built |
-| F2 | **Users and roles** | First-time setup, login, and admin / HR / read-only access | 2 | Planned |
-| F3 | **Activity history** | Who changed what, and when | 2 | Planned |
+| F2 | **Users and roles** | First-time setup, login, and admin / HR / read-only access | 2 | In progress |
+| F3 | **Activity history** | Who changed what, and when | 2 | In progress |
 | F4 | **Employees** | Their records, terminal numbers, and whether they still work here | 3 | Planned |
 | F5 | **Terminals** | Approval, connection status, Ministry authorisation and expiry warning | 3 | Planned |
 | F6 | **Unassigned punches** | Punches with an unknown number, for HR to assign | 3 | Planned |

@@ -1,10 +1,12 @@
 use chrono::{TimeDelta, Utc};
 use serde_json::json;
 use server::database::{DatabaseState, MIGRATIONS};
+use server::users::Role;
 use sqlx::PgPool;
 
 use crate::support::api_side::{ApiPort, code};
 use crate::support::data::{approved_terminal, punch, save};
+use crate::support::people::session_of;
 use crate::support::relay::Relay;
 use crate::support::{api_state, connect, reaches, unreachable_database};
 
@@ -60,7 +62,7 @@ async fn an_outage_that_was_not_noticed_yet_is_also_unavailable(pool: PgPool) {
     let mut relay = Relay::to(&options).await;
     let database = connect(relay.options(&options), &MIGRATIONS);
     reaches(&database, DatabaseState::Connected).await;
-    let api = ApiPort::with(api_state(database));
+    let api = ApiPort::with(api_state(database)).with_key(session_of(&pool, "ana", Role::Hr).await);
     relay.cut().await;
     assert_eq!(code(&api.get("/api/punches").await), (503, "database_unavailable"));
 }

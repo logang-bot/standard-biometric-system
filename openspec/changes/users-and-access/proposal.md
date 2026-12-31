@@ -35,7 +35,7 @@ HR and read-only can do the same until milestone 3 brings employees.
 
 ### Screens
 
-They are designed in the project in Claude, canvas [Asistencia screens](https://claude.ai/artifact/CsFEZ1Xa13eBkF5vBZVETb), page **Milestone 2**. It has a section for each screen and a note for each state, with these same names. The user draws them after this proposal. None is drawn yet.
+They are designed in the project in Claude, canvas [Asistencia screens](https://claude.ai/artifact/CsFEZ1Xa13eBkF5vBZVETb), page **Milestone 2**. It has a section for each screen and a note for each state, with these same names. The user drew all of them on 2026-12-31.
 
 | Screen | On screen | States |
 |---|---|---|
@@ -98,6 +98,7 @@ None of docs/design.md §12 has to be answered first.
 - `desktop-shell`: the sections depend on the role, and the server's state is also shown before the login.
 - `terminals`: only an admin approves, blocks and sees how many are pending.
 - `punches`: what is said to someone who can't approve a terminal, and midnight now needs someone using the application.
+- `localization`: the one strings file can be made of parts, because the texts of this change don't fit in one of 250 lines.
 
 ## Impact
 

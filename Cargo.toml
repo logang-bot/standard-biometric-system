@@ -24,3 +24,10 @@ opt-level = 3
 
 [profile.dev.package.sqlx-postgres]
 opt-level = 3
+
+# Hashing a password is slow on purpose, and most tests log in.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3

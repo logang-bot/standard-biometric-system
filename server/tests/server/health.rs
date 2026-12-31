@@ -3,10 +3,12 @@ use axum::extract::State;
 use axum::http::{Request, StatusCode};
 use axum::routing::get as on_get;
 use serde_json::json;
-use server::api::{ApiError, ApiState, router, router_with};
+use server::activity::Action;
+use server::api::{ApiError, ApiState, CODES, router, router_with};
 use server::database::{Database, DatabaseState, MIGRATIONS};
 use server::punches::{Kind, Method};
 use server::terminals::TerminalStatus;
+use server::users::Role;
 use sqlx::migrate::Migrator;
 use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
 
@@ -87,7 +89,9 @@ async fn the_details_of_an_unexpected_failure_only_go_to_the_log() {
 #[test]
 fn the_application_knows_every_code() {
     let shared: serde_json::Value = serde_json::from_str(include_str!("../../../shared/server-codes.json")).unwrap();
-    assert_eq!(shared["errors"], json!(ApiError::CODES));
+    assert_eq!(shared["errors"], json!(CODES.iter().map(|code| code.name).collect::<Vec<_>>()));
+    assert_eq!(shared["roles"], json!(Role::ALL));
+    assert_eq!(shared["actions"], json!(Action::ALL));
     let states = [
         DatabaseState::Connecting,
         DatabaseState::Connected,

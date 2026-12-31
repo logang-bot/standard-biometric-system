@@ -9,7 +9,7 @@ See proposal.md for the motivation. What shapes the approach:
 - **The page loads its data with `hello`.** `AppData` keeps the health and the terminals for every section, and `serverReload.ts` says when to ask again.
 - **The current specs require the application to go on by itself** after the server or the database restarts.
 - **The restaurant system has a recovery code, hashing and a wait after wrong attempts**, in `backend/src/secrets.rs` and `backend/src/access.rs`. Its ideas are reused. Its 4-digit PINs and its sessions in memory aren't.
-- **The screens aren't drawn yet.** The user draws them after this proposal.
+- **The screens are drawn** in the canvas, page *Milestone 2*. Two things weren't, and the user decided them on 2026-12-31: decision 10 has them.
 
 ## Goals / Non-Goals
 
@@ -31,25 +31,31 @@ See proposal.md for the motivation. What shapes the approach:
 ```
 server/
   migrations/0003_users_and_activity.sql
+  src/name.rs                 a name without spaces at its ends, of a terminal, a person or the company
   src/access/                 who is calling, and secrets. No HTTP
     mod.rs
-    password.rs               8 to 128 characters; its Debug prints ***
+    password.rs               as it was written, and once chosen: 8 to 128 characters. Its Debug prints ***
     recovery_code.rs          creates, reads and groups a code
     hashing.rs                Argon2id, on a blocking thread
     session.rs                opens, finds and ends sessions
     attempts.rs               wrong attempts in a row
     login.rs                  username and password to session
+    own_password.rs           changing one's own, and another recovery code
     recovery.rs               recovery code to session
     setup.rs                  company, first admin and code, in one transaction
-  src/users/{mod,user,username,person_name,store,change}.rs
+  src/users/{mod,user,username,error,store,change,passwords}.rs
   src/activity/{mod,entry,store}.rs
   src/installation.rs         the company's name and the code's hash
-  src/events/audience.rs      who may see an event
+  src/events/topic.rs         each event with its audience
   src/api/
+    code.rs                   every reason to refuse a request, in one table
     guard.rs                  session and role of each request
+    sent.rs                   a body that can have a secret, never quoted
+    origin.rs                 from where the API can be called, before access.rs
     {setup,session,recovery,users,activity,company}.rs
-    events_ws/{mod,client}.rs the channel, now with a session
-  tests/server/{setup,login,sessions,attempts,recovery,users,roles,activity,secrets,company}.rs
+    events_ws/                the channel, now with a session: client, listener and audience
+  tests/server/               setup, login, sessions, attempts, recovery, users, roles, activity,
+                              secrets, company, leaks, channel_sessions, api_access, api_admin
 src/
   lib/{SessionFeed,session,useIdle,users,activity}.ts
   components/SessionProvider.tsx, useSession.ts, ServerHealth.tsx
@@ -57,6 +63,8 @@ src/
   components/users/, components/history/, components/settings/
   components/forms/           Field, PasswordFields and what the dialogs share
   components/ui/dropdown-menu.tsx
+  strings/es.ts               the only one that components import
+  strings/es/                 its parts: access, users, history, settings
 ```
 
 `access`, `users` and `activity` have the rules and the queries, and don't know about HTTP, as `terminals` and `punches` already do.
@@ -180,7 +188,7 @@ Each event has an audience, which isn't sent:
 
 - The notice to one user is published after a change to them. Their channels read the session again from the database, so there is one rule for every reason to end it.
 - **A client that fell behind reads its session again** before anything else, because the notice may be among what it missed.
-- If the session can't be read because the database is stopped, the channel sends nothing that needs one, and the page sends its key again when the database returns.
+- If the session can't be read because the database is stopped, the channel sends nothing that needs one. It keeps the key, and starts the session by itself when the database returns.
 - The 12 hours are a timer of each channel.
 - A message of a client has at most 4 KB. Nothing longer is expected.
 
@@ -198,7 +206,8 @@ ConnectionProvider        the only connection. Now also adds the key to each req
 - **`AppData` exists only while there is a session.** When it ends, everything loaded goes with it, so the next user can't see a moment of the previous one.
 - **The key is only in the memory of `SessionFeed`.** Reloading the page asks for the login. Nothing goes to `localStorage` or to Tauri.
 - **Data is loaded with `session.started`, not with `hello`.** `SessionProvider` sends the key to the channel after `AppData` is listening. The rest of `serverReload.ts` stays.
-- **The recovery code is kept apart from the session**, so it stays on screen even if the session ends.
+- **The recovery code is kept apart from the session**, so it stays on screen even if the session ends. The same full screen is used after the setup, the recovery and *Crear otro código*, and in the last case *Ya lo anoté* returns to *Ajustes*.
+- **Before the first answer of the server** the page can't know whether to show the setup or the login. It shows a card with only the warning of *Estado del sistema*.
 - **Going back to the section** after 15 minutes: `SessionFeed` remembers who it was and where. Someone else gets *Marcaciones*.
 - **`useIdle`** compares the time of the last click, key or scroll with now, every 10 seconds and before counting a new one. Counting first would let the click that wakes the PC keep the session.
 - **Forms** share `Field`, `PasswordFields` and the way `ApproveDialog` already treats errors: those of a field below it, and the rest above the buttons.

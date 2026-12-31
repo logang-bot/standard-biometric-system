@@ -53,8 +53,8 @@ Groups 1 to 7 don't need the drawings, so the server can be built while the scre
 
 ## 8. Screens in the design project
 
-- [ ] 8.1 Have in the canvas *Asistencia screens*, page *Milestone 2*, a drawing for each screen and state listed in proposal.md, with the same names. **The user draws them.** If one is missing when group 9 starts, ask whether to wait for it or draw it; what is drawn doesn't wait for an approval. Verify by reading the live canvas and comparing it with the list
-- [ ] 8.2 Read the live design system, and bring `DESIGN.md` and then `src/index.css` up to date with it; verify that `src/theme.test.ts` checks the contrast of any new colour
+- [x] 8.1 Have in the canvas *Asistencia screens*, page *Milestone 2*, a drawing for each screen and state listed in proposal.md, with the same names. **The user draws them.** If one is missing when group 9 starts, ask whether to wait for it or draw it; what is drawn doesn't wait for an approval. Verify by reading the live canvas and comparing it with the list
+- [x] 8.2 Read the live design system, and bring `DESIGN.md` and then `src/index.css` up to date with it; verify that `src/theme.test.ts` checks the contrast of any new colour
 
 ## 9. Base of the page (`access-control`, `live-events`)
 

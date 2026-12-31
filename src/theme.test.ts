@@ -39,6 +39,9 @@ const PAIRS = [
   ['destructive-foreground', 'destructive'],
   ['destructive-foreground', 'destructive-text'],
   ['foreground', 'secondary'],
+  ['primary', 'card'],
+  ['muted-foreground', 'accent'],
+  ['menu-open-foreground', 'menu'],
 ] as const
 
 it.each(TEXTS)('the text %s can be read', (text) => {

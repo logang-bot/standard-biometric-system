@@ -48,7 +48,7 @@ Status is **Planned**, **In progress** or **Built**. It is updated when an OpenS
 
 | # | Feature | What it does | Milestone | Status |
 |---|---|---|---|---|
-| F1 | **Live punches** | Receives each punch and shows it immediately | 1 | In progress |
+| F1 | **Live punches** | Receives each punch and shows it immediately | 1 | Built |
 | F2 | **Users and roles** | First-time setup, login, and admin / HR / read-only access | 2 | Planned |
 | F3 | **Activity history** | Who changed what, and when | 2 | Planned |
 | F4 | **Employees** | Their records, terminal numbers, and whether they still work here | 3 | Planned |
@@ -62,6 +62,8 @@ Status is **Planned**, **In progress** or **Built**. It is updated when an OpenS
 | F12 | **Reports** | Excel and PDF, by employee and by month | 5 | Planned |
 | F13 | **Installation** | Installers for Windows and Linux, and automatic start | 6 | Planned |
 | F14 | **Backups** | Automatic copies kept off the PC, and restore | 6 | Planned |
+
+**F1 is built, but not proven with a real terminal.** That, and the checks by hand on Windows, are in [`pending-checks.md`](pending-checks.md).
 
 **Milestone 0, the foundation** (status: Built. It passes every automatic check on Windows and Linux; the check by hand on Windows is in [`pending-checks.md`](pending-checks.md)), comes before all of them. It adds no features: it creates the Tauri project, the server and the database connection that the rest is built on ([§13](#13-mapping-to-openspec)).
 

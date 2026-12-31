@@ -19,11 +19,11 @@ The server SHALL be a program separate from the desktop application, and SHALL r
 - **THEN** it answers the requests in progress, closes its database connections and exits without an error
 
 ### Requirement: Settings file
-The server SHALL read its settings from a file: the database connection, the API's address and port, and the log folder. If the file is missing or a value isn't valid, the server SHALL NOT start, and SHALL name the file and the setting that is wrong.
+The server SHALL read its settings from a file: the database connection, the API's address and port, the terminals' address and port, and the log folder. If the file is missing or a value isn't valid, the server SHALL NOT start, and SHALL name the file and the setting that is wrong.
 
 #### Scenario: Valid settings
 - **WHEN** the server starts with a valid settings file
-- **THEN** it listens on the address and port in the file
+- **THEN** it listens on the addresses and ports in the file
 
 #### Scenario: Missing file
 - **WHEN** the server starts and the settings file doesn't exist
@@ -35,9 +35,14 @@ The server SHALL read its settings from a file: the database connection, the API
 - **THEN** it exits with an error that names that setting
 
 #### Scenario: Port in use
-- **GIVEN** another program is using the API's port
+- **GIVEN** another program is using the API's port or the terminals' port
 - **WHEN** the server starts
 - **THEN** it exits with an error that gives the address and port
+
+#### Scenario: Settings from before the terminals
+- **GIVEN** the settings file doesn't have the terminals' address
+- **WHEN** the server starts
+- **THEN** it exits with an error that names the missing setting
 
 ### Requirement: Passwords are never shown
 The server SHALL NOT write the database password to its log, its console or any response, including in error messages.

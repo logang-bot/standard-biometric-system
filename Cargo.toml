@@ -13,3 +13,14 @@ debug = "line-tables-only"
 
 [profile.dev.package."*"]
 debug = false
+
+# PostgreSQL's password handshake takes thousands of rounds, and each test
+# opens its own connections.
+[profile.dev.package.sha2]
+opt-level = 3
+
+[profile.dev.package.hmac]
+opt-level = 3
+
+[profile.dev.package.sqlx-postgres]
+opt-level = 3

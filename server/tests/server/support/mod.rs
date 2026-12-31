@@ -24,7 +24,7 @@ pub const FAST: Timing = Timing {
     first_wait: Duration::from_millis(20),
     longest_wait: Duration::from_millis(100),
     check_every: Duration::from_millis(50),
-    answer_within: Duration::from_millis(1000),
+    answer_within: Duration::from_secs(3),
 };
 
 const LONGEST_TEST_WAIT: Duration = Duration::from_secs(10);

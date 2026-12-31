@@ -11,7 +11,7 @@ use sqlx::PgPool;
 use super::{ask, connect, reaches};
 
 pub const SHORT_LIMITS: Limits =
-    Limits { upload_bytes: 5 * 1024 * 1024, message_time: Duration::from_millis(300) };
+    Limits { upload_bytes: 5 * 1024 * 1024, message_time: Duration::from_millis(1500) };
 
 /// The terminals' port, and what a test needs to look behind it.
 pub struct TerminalsPort {

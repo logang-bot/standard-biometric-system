@@ -58,34 +58,34 @@ Groups 1 to 7 don't need the drawings, so the server can be built while the scre
 
 ## 9. Base of the page (`access-control`, `live-events`)
 
-- [ ] 9.1 Add the key, `put`, `patch` and `delete` to `api.ts`, and the texts of the new codes, roles and actions to `es.ts`; verify with UI tests that each request has the key, that a 204 is accepted, and with the test that compares the texts with `shared/server-codes.json`
-- [ ] 9.2 Make the channel send the key, and load the data with `session.started`; verify with UI tests: after logging in, after reconnecting, and after the database returns
-- [ ] 9.3 Add `ServerHealth` and `SessionProvider`, which decide what is shown; verify with UI tests: setup, login, choose password and the application, that `session_required` and `session.ended` go to the login with their text, and that 503 doesn't
-- [ ] 9.4 Close the session after 15 minutes; verify with UI tests: punches that arrive don't count, a key at 14 minutes, the PC asleep, the same user back in their section, another user in *Marcaciones*, and not while the code is on screen
-- [ ] 9.5 Share `Field`, `PasswordFields` and the treatment of errors between forms, using them in *Aprobar terminal*; verify that its tests pass without changes
+- [x] 9.1 Add the key, `put`, `patch` and `delete` to `api.ts`, and the texts of the new codes, roles and actions to `es.ts`; verify with UI tests that each request has the key, that a 204 is accepted, and with the test that compares the texts with `shared/server-codes.json`
+- [x] 9.2 Make the channel send the key, and load the data with `session.started`; verify with UI tests: after logging in, after reconnecting, and after the database returns
+- [x] 9.3 Add `ServerHealth` and `SessionProvider`, which decide what is shown; verify with UI tests: setup, login, choose password and the application, that `session_required` and `session.ended` go to the login with their text, and that 503 doesn't
+- [x] 9.4 Close the session after 15 minutes; verify with UI tests: punches that arrive don't count, a key at 14 minutes, the PC asleep, the same user back in their section, another user in *Marcaciones*, and not while the code is on screen
+- [x] 9.5 Share `Field`, `PasswordFields` and the treatment of errors between forms, using them in *Aprobar terminal*; verify that its tests pass without changes
 
 ## 10. Before the application (`first-time-setup`, `access-control`)
 
-- [ ] 10.1 Build the setup and the recovery code; verify with UI tests: complete, fields missing, different passwords, could not save, already done, no database, and that only *Ya lo anoté* closes the code
-- [ ] 10.2 Build the login; verify with UI tests: right, wrong with the focus on the password, waiting, closed by inactivity, session ended, and the server and the database stopped with something written
-- [ ] 10.3 Build choosing the password and the recovery with the code; verify with UI tests: too short, different, the same as the temporary one, wrong code, not an admin, waiting, and the new code before the application
-- [ ] 10.4 Build the user in the header, with *Cambiar contraseña* and *Cerrar sesión*; verify with UI tests: name and role, with the keyboard, wrong current password, changed, and logging out with the server stopped
+- [x] 10.1 Build the setup and the recovery code; verify with UI tests: complete, fields missing, different passwords, could not save, already done, no database, and that only *Ya lo anoté* closes the code
+- [x] 10.2 Build the login; verify with UI tests: right, wrong with the focus on the password, waiting, closed by inactivity, session ended, and the server and the database stopped with something written
+- [x] 10.3 Build choosing the password and the recovery with the code; verify with UI tests: too short, different, the same as the temporary one, wrong code, not an admin, waiting, and the new code before the application
+- [x] 10.4 Build the user in the header, with *Cambiar contraseña* and *Cerrar sesión*; verify with UI tests: name and role, with the keyboard, wrong current password, changed, and logging out with the server stopped
 
 ## 11. Users (`users`)
 
-- [ ] 11.1 Build the section with its states; verify with UI tests: order, *Desactivado*, *Tú*, loading, could not load, and `users.changed`
-- [ ] 11.2 Build creating and editing; verify with UI tests: each field with an error, no role, username taken, last admin, could not save, and one's own role
-- [ ] 11.3 Build the temporary password, deactivating and reactivating; verify with UI tests: not in one's own row, confirm, cancel, last admin, and could not save
+- [x] 11.1 Build the section with its states; verify with UI tests: order, *Desactivado*, *Tú*, loading, could not load, and `users.changed`
+- [x] 11.2 Build creating and editing; verify with UI tests: each field with an error, no role, username taken, last admin, could not save, and one's own role
+- [x] 11.3 Build the temporary password, deactivating and reactivating; verify with UI tests: not in one's own row, confirm, cancel, last admin, and could not save
 
 ## 12. History and Settings (`activity-history`, `company-settings`)
 
-- [ ] 12.1 Build *Historial*, with a sentence for each action and the values before and after; verify with UI tests: each action has its text, dates of today and of another year, earlier ones, no more, loading, could not load, and that an action that isn't known has a general text
-- [ ] 12.2 Build *Ajustes*, with the company's name and the button for another code; verify with UI tests: loaded, saved, empty, could not save, could not load, wrong password, and the new code
+- [x] 12.1 Build *Historial*, with a sentence for each action and the values before and after; verify with UI tests: each action has its text, dates of today and of another year, earlier ones, no more, loading, could not load, and that an action that isn't known has a general text
+- [x] 12.2 Build *Ajustes*, with the company's name and the button for another code; verify with UI tests: loaded, saved, empty, could not save, could not load, wrong password, and the new code
 
 ## 13. What each role sees (`desktop-shell`, `terminals`, `punches`)
 
-- [ ] 13.1 Show the sections of each role in the navigation, and the number of pending terminals only to admins; verify with UI tests with each role, and when the role changes in an open window. Verify by hand at 1100 × 720 and at 720 × 480
-- [ ] 13.2 Take the buttons of *Terminales* away from who isn't an admin, and say there and in *Marcaciones* that an admin has to approve; verify with UI tests with each role
+- [x] 13.1 Show the sections of each role in the navigation, and the number of pending terminals only to admins; verify with UI tests with each role, and when the role changes in an open window. Verify by hand at 1100 × 720 and at 720 × 480
+- [x] 13.2 Take the buttons of *Terminales* away from who isn't an admin, and say there and in *Marcaciones* that an admin has to approve; verify with UI tests with each role
 
 ## 14. Final check
 

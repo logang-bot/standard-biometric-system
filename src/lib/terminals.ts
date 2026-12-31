@@ -30,6 +30,10 @@ export function withChanged(terminals: readonly Terminal[], changed: Terminal): 
   return inOrder([...terminals.filter(({ id }) => id !== changed.id), changed])
 }
 
+export function countPending(terminals: readonly Terminal[] = []): number {
+  return terminals.filter(({ status }) => status === 'pending').length
+}
+
 /** What a person calls it. */
 export function calledAs({ name, serialNumber }: Terminal): string {
   return name ?? serialNumber

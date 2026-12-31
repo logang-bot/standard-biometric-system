@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cn } from "cn"
 
-const CELL = "px-4 py-3 text-left @max-[900px]/window:px-2"
+const CELL = "px-4 py-3 text-left @max-[1000px]/window:px-2"
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (

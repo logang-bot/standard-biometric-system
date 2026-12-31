@@ -1,4 +1,4 @@
-import { expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { es } from '@/strings/es'
 import { createApi, errorText } from './api'
 
@@ -15,7 +15,7 @@ const textAfterFailing = () => api.get('/api/health').then(() => 'it worked', er
 it('returns the data', async () => {
   const fetch = serverAnswers(200, '{"version":"1"}')
   await expect(api.get('/api/health')).resolves.toEqual({ version: '1' })
-  expect(fetch).toHaveBeenCalledWith('http://127.0.0.1:8080/api/health')
+  expect(fetch).toHaveBeenCalledWith('http://127.0.0.1:8080/api/health', { method: 'GET', headers: {}, body: undefined })
 })
 
 it('gives the Spanish text of a known code, and never the message of the server', async () => {
@@ -46,4 +46,32 @@ it('sends what is going to change as JSON, and returns the answer', async () => 
 it('a change that fails has the code of the server', async () => {
   serverAnswers(409, '{"error":{"code":"name_taken","message":"taken"}}')
   await expect(api.post('/api/terminals/1/block')).rejects.toMatchObject({ code: 'name_taken', status: 409 })
+})
+
+describe('with a session', () => {
+  const rejected = vi.fn()
+  const withKey = createApi('http://127.0.0.1:8080', { key: 'the key', rejected })
+
+  beforeEach(() => rejected.mockClear())
+
+  it.each(['get', 'post', 'put', 'patch', 'delete'] as const)('a %s has its key', async (method) => {
+    const fetch = serverAnswers(200, '{}')
+    await withKey[method]('/api/users')
+    const [, request] = fetch.mock.calls[0] as unknown as [string, RequestInit]
+    expect(request).toMatchObject({ method: method.toUpperCase(), headers: { authorization: 'Bearer the key' } })
+  })
+
+  it('says when the server no longer accepts it, and only then', async () => {
+    serverAnswers(503, '{"error":{"code":"database_unavailable"}}')
+    await expect(withKey.get('/api/users')).rejects.toMatchObject({ status: 503 })
+    expect(rejected).not.toHaveBeenCalled()
+    serverAnswers(401, '{"error":{"code":"session_required"}}')
+    await expect(withKey.get('/api/users')).rejects.toMatchObject({ code: 'session_required' })
+    expect(rejected).toHaveBeenCalledWith('the key')
+  })
+})
+
+it('accepts an answer without a body', async () => {
+  vi.stubGlobal('fetch', () => Promise.resolve(new Response(null, { status: 204 })))
+  await expect(api.delete('/api/session')).resolves.toBeUndefined()
 })

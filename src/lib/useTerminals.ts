@@ -18,7 +18,10 @@ export function useTerminals(): LoadedTerminals {
   return { ...useFeed(feed), reloadTerminals: feed.reload, changeTerminal: feed.changed }
 }
 
+/** The session can have started in the channel before the application was on
+ *  screen, for example while the recovery code was. */
 function follow(client: EventClient, feed: TerminalsFeed): () => void {
+  void feed.reload()
   const stopReloads = onServerReload(client, feed.reload)
   const stopChanges = client.onEvent(({ type, data }) => {
     if (type === 'terminal.changed') feed.changed(data as Terminal)

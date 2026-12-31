@@ -1,19 +1,14 @@
-import { screen, within } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { failure } from '@/test/FakeServer'
-import { pendingTerminal, terminal } from '@/test/data'
-import { openApp, openConnectedApp, rowsOf, section, wait } from '@/test/openApp'
+import { luis, pendingTerminal, terminal } from '@/test/data'
+import { answered, dialog, logIn, main, openApp, openConnectedApp, rowsOf, section, wait } from '@/test/openApp'
 
 const TABLE = 'Terminales'
 const APPROVE = 'POST /api/terminals/2/approve'
 const BLOCK = 'POST /api/terminals/1/block'
 
-const main = () => within(screen.getByRole('main'))
-const dialog = () => within(screen.getByRole('dialog'))
 const nameField = () => dialog().getByRole('textbox', { name: 'Nombre del terminal' })
-
-/** The answer of the server has arrived. */
-const answered = () => wait(0)
 
 async function openTerminals(terminals = [pendingTerminal(), terminal()]) {
   const app = await openConnectedApp({ terminals })
@@ -64,7 +59,10 @@ describe('without a list', () => {
   })
 
   it('is quiet while it loads', async () => {
-    const { user } = openApp()
+    const { server, user } = openApp()
+    server.handles('GET /api/terminals', () => new Promise(() => {}))
+    await server.connect()
+    await logIn(user)
     await user.click(section('Terminales'))
     expect(main().getByText('Cargando terminales…')).toBeInTheDocument()
   })
@@ -72,8 +70,9 @@ describe('without a list', () => {
   it('says when they could not be loaded, and tries again', async () => {
     const { server, user } = openApp()
     server.fails('GET /api/terminals', 500, 'internal')
-    await user.click(section('Terminales'))
     await server.connect()
+    await logIn(user)
+    await user.click(section('Terminales'))
     expect(main().getByRole('alert')).toHaveTextContent('No se pudieron cargar los terminalesIntenta de nuevo')
     server.gives('GET /api/terminals', [terminal()])
     await user.click(main().getByRole('button', { name: 'Reintentar' }))
@@ -81,14 +80,6 @@ describe('without a list', () => {
     expect(rowsOf(TABLE)).toHaveLength(1)
     expect(main().queryByRole('alert')).not.toBeInTheDocument()
   })
-})
-
-it('says that they could not be loaded when it opens without a database', async () => {
-  const { server, user } = openApp()
-  server.fails('GET /api/terminals')
-  await user.click(section('Terminales'))
-  await server.connect('unavailable')
-  expect(main().getByRole('alert')).toHaveTextContent('No se pudieron cargar los terminales')
 })
 
 describe('approving', () => {
@@ -199,6 +190,7 @@ describe('blocking', () => {
     expect(screen.getByRole('dialog', { name: '¿Bloquear «Entrada principal»?' })).toHaveTextContent('se conservan')
     server.gives(BLOCK, terminal({ status: 'blocked', connected: false }))
     await user.click(dialog().getByRole('button', { name: 'Bloquear terminal' }))
+    await answered()
     await wait(300)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(rowsOf(TABLE)[1]).toContain('Bloqueado')
@@ -225,5 +217,26 @@ describe('blocking', () => {
     await user.click(dialog().getByRole('button', { name: 'Bloquear terminal' }))
     await answered()
     expect(dialog().getByRole('alert')).toHaveTextContent('No se pudo bloquear el terminal.')
+  })
+})
+
+describe('without being an admin', () => {
+  it.each(['hr', 'read_only'] as const)('%s sees them without buttons, and that an admin has to approve', async (role) => {
+    const { user } = await openConnectedApp({ as: luis({ role }), terminals: [pendingTerminal(), terminal()] })
+    await user.click(section('Terminales'))
+    expect(rowsOf(TABLE)).toEqual([
+      ['Sin nombre', 'CQZ7224560417', 'Pendiente', 'hace 12 s'],
+      ['Entrada principal', 'CQZ7224560183', 'AprobadoConectado', 'hace 12 s'],
+    ])
+    expect(main().queryByRole('button')).not.toBeInTheDocument()
+    expect(main().getByText('Hay un terminal pendiente').parentElement).toHaveTextContent(
+      'Alguien de Administración tiene que aprobarlo para que sus marcaciones se guarden.',
+    )
+  })
+
+  it('says nothing about approving when none is pending', async () => {
+    const { user } = await openConnectedApp({ as: luis() })
+    await user.click(section('Terminales'))
+    expect(main().queryByText(/pendiente/)).not.toBeInTheDocument()
   })
 })

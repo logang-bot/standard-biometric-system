@@ -23,6 +23,10 @@ export function dayInBolivia(instant: Date): string {
   return dayFormat.format(instant)
 }
 
+export function timeInBolivia(instant: Date): string {
+  return timeFormat.format(instant)
+}
+
 export function dateInWords(day: string, now: Date): string {
   const parts = wordsFormat.formatToParts(new Date(`${day}T00:00:00Z`))
   const part = (type: string) => parts.find((one) => one.type === type)!.value
@@ -42,7 +46,7 @@ export function whenInWords(instant: Date, now: Date): string {
 }
 
 function withDateUnlessToday(instant: Date, now: Date, today: (time: string) => string): string {
-  const [day, time] = [dayInBolivia(instant), timeFormat.format(instant)]
+  const [day, time] = [dayInBolivia(instant), timeInBolivia(instant)]
   return day === dayInBolivia(now) ? today(time) : es.dates.dateAndTime(dateInWords(day, now), time)
 }
 

@@ -1,11 +1,11 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Address } from '@/components/Address'
+import { DialogButtons } from '@/components/forms/DialogButtons'
+import { Field } from '@/components/forms/Field'
 import { Message } from '@/components/Message'
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
 import type { Terminal } from '@/lib/terminals'
 import { es } from '@/strings/es'
-import { DialogButtons } from './DialogButtons'
 import { useTerminalChange, type Outcome } from './useTerminalChange'
 
 const TEXTS = es.terminals.approve
@@ -24,13 +24,13 @@ interface ApproveDialogProps extends Outcome {
 export function ApproveDialog({ terminal, onCancel, ...outcome }: ApproveDialogProps) {
   const [name, setName] = useState(terminal.name ?? '')
   const field = useRef<HTMLInputElement>(null)
-  const { isSaving, problem, setProblem, save } = useTerminalChange(outcome)
+  const { isSaving, problem, setProblem, change } = useTerminalChange(outcome)
   const nameProblem = problem && NAME_PROBLEMS[problem]
 
   function approve(event: FormEvent) {
     event.preventDefault()
     field.current?.focus()
-    if (name.trim()) void save(`/api/terminals/${terminal.id}/approve`, { name: name.trim() })
+    if (name.trim()) void change(`/api/terminals/${terminal.id}/approve`, { name: name.trim() })
     else setProblem('invalid_name')
   }
 
@@ -48,35 +48,17 @@ export function ApproveDialog({ terminal, onCancel, ...outcome }: ApproveDialogP
           <Address>{terminal.serialNumber}</Address>
         </p>
       </div>
-      <div className="flex flex-col gap-2">
-        <label htmlFor="terminal-name" className="font-semibold">
-          {TEXTS.name}
-        </label>
-        <Input
-          ref={field}
-          id="terminal-name"
-          autoComplete="off"
-          maxLength={LONGEST_NAME}
-          placeholder={TEXTS.example}
-          value={name}
-          onChange={(event) => write(event.target.value)}
-          aria-invalid={Boolean(nameProblem)}
-          aria-describedby={nameProblem ? 'terminal-name-problem' : undefined}
-        />
-        {nameProblem && (
-          <p id="terminal-name-problem" role="alert" className="text-destructive-text">
-            {nameProblem}
-          </p>
-        )}
-      </div>
-      {problem && !nameProblem && <Message tone="failed">{TEXTS.failed}</Message>}
-      <DialogButtons
-        look="primary"
-        confirm={TEXTS.title}
-        saving={TEXTS.saving}
-        isSaving={isSaving}
-        onCancel={onCancel}
+      <Field
+        ref={field}
+        label={TEXTS.name}
+        maxLength={LONGEST_NAME}
+        placeholder={TEXTS.example}
+        value={name}
+        problem={nameProblem}
+        onWrite={write}
       />
+      {problem && !nameProblem && <Message tone="failed">{TEXTS.failed}</Message>}
+      <DialogButtons texts={{ confirm: TEXTS.title, saving: TEXTS.saving }} isSaving={isSaving} onCancel={onCancel} />
     </form>
   )
 }

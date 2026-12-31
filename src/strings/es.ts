@@ -1,4 +1,10 @@
-/** Every text shown to users, in Bolivian Spanish. */
+import { access } from './es/access'
+import { history } from './es/history'
+import { settings } from './es/settings'
+import { users } from './es/users'
+
+/** Every text shown to users, in Bolivian Spanish. The parts are only for this
+ *  file: everything else takes its texts from here. */
 export const es = {
   appName: 'Asistencia',
   version: (version: string) => `Versión ${version}`,
@@ -7,12 +13,21 @@ export const es = {
     label: 'Secciones',
     punches: 'Marcaciones',
     terminals: 'Terminales',
+    users: 'Usuarios',
+    history: 'Historial',
+    settings: 'Ajustes',
     system: 'Estado del sistema',
     withPending: (section: string, count: number) =>
       count === 1 ? `${section}, 1 pendiente` : `${section}, ${count} pendientes`,
   },
 
   retry: 'Reintentar',
+  cancel: 'Cancelar',
+
+  access,
+  users,
+  history,
+  settings,
 
   punches: {
     today: 'Hoy',
@@ -64,6 +79,10 @@ export const es = {
         count === 1
           ? 'Sus marcaciones no se guardan hasta que lo apruebes.'
           : 'Sus marcaciones no se guardan hasta que los apruebes.',
+      helpWithoutAdmin: (count: number) =>
+        count === 1
+          ? 'Sus marcaciones no se guardan hasta que alguien de Administración lo apruebe.'
+          : 'Sus marcaciones no se guardan hasta que alguien de Administración los apruebe.',
       action: 'Ver terminales',
     },
   },
@@ -78,6 +97,10 @@ export const es = {
     },
     unnamed: 'Sin nombre',
     statuses: { pending: 'Pendiente', approved: 'Aprobado', blocked: 'Bloqueado' },
+    waitingForAdmin: (count: number) =>
+      count === 1
+        ? 'Alguien de Administración tiene que aprobarlo para que sus marcaciones se guarden.'
+        : 'Alguien de Administración tiene que aprobarlos para que sus marcaciones se guarden.',
     connected: 'Conectado',
     unknown: 'Desconocido',
     disconnectedSince: (moment: string) => `Sin conexión desde ${moment}`,
@@ -95,7 +118,6 @@ export const es = {
       title: 'No se pudieron cargar los terminales',
       help: 'Intenta de nuevo en unos segundos.',
     },
-    cancel: 'Cancelar',
     approve: {
       action: 'Aprobar',
       actionOn: (terminal: string) => `Aprobar ${terminal}`,
@@ -120,6 +142,7 @@ export const es = {
   status: {
     server: 'Servidor',
     database: 'Base de datos',
+    of: (part: string, state: string) => `${part}: ${state}`,
   },
 
   serverStates: {

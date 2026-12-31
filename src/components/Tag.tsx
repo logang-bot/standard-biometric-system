@@ -4,6 +4,7 @@ const LOOKS = {
   usual: 'bg-muted text-foreground',
   waiting: 'bg-warning-soft text-warning-text',
   new: 'bg-card text-accent-foreground',
+  you: 'bg-accent text-accent-foreground',
 }
 
 /** One word about a record. */

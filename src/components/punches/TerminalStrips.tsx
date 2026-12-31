@@ -1,6 +1,6 @@
 import { FingerprintPattern } from 'lucide-react'
 import { StateText } from '@/components/StateText'
-import { useAppData } from '@/components/useAppData'
+import { useServerHealth } from '@/components/useServerHealth'
 import { shownConnection } from '@/lib/terminalConnection'
 import { calledAs, type Terminal } from '@/lib/terminals'
 import { useNow } from '@/lib/useNow'
@@ -20,7 +20,7 @@ export function TerminalStrips({ terminals }: { terminals: readonly Terminal[] }
 }
 
 function TerminalStrip({ terminal, now }: { terminal: Terminal; now: Date }) {
-  const { isUpToDate } = useAppData()
+  const { isUpToDate } = useServerHealth()
   const { tone, text, lastContact } = shownConnection(terminal, now, isUpToDate)
   return (
     <li className="flex flex-wrap items-center gap-3 rounded-md border bg-card p-4">

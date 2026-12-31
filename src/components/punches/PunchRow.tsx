@@ -1,13 +1,13 @@
-import { memo, useEffect, useState } from 'react'
+import { memo, useState } from 'react'
 import { Tag } from '@/components/Tag'
 import { TableCell, TableRow, TableRowName } from '@/components/ui/table'
 import { timeOf } from '@/lib/dates'
 import type { Punch } from '@/lib/punches'
+import { risingAfter } from '@/lib/rising'
+import { useForAWhile } from '@/lib/useForAWhile'
 import { es } from '@/strings/es'
 
 const NEW_FOR_MS = 4000
-const BETWEEN_ROWS_MS = 40
-const LAST_ROW_WITH_DELAY = 8
 
 interface PunchRowProps {
   punch: Punch
@@ -19,8 +19,8 @@ interface PunchRowProps {
  *  there stays still when others arrive. */
 export const PunchRow = memo(function PunchRow({ punch, hasJustArrived, position }: PunchRowProps) {
   const [arrived] = useState(hasJustArrived)
-  const [animationDelay] = useState(() => `${Math.min(position, LAST_ROW_WITH_DELAY) * BETWEEN_ROWS_MS}ms`)
-  const isNew = useForAWhile(arrived)
+  const [animationDelay] = useState(() => risingAfter(position))
+  const { isTrue: isNew } = useForAWhile(NEW_FOR_MS, arrived)
   return (
     <TableRow
       className={`${arrived ? 'arriving' : 'rising'} *:transition-colors *:duration-500 ${isNew ? '*:bg-accent!' : ''}`}
@@ -39,13 +39,3 @@ export const PunchRow = memo(function PunchRow({ punch, hasJustArrived, position
     </TableRow>
   )
 })
-
-function useForAWhile(startsTrue: boolean): boolean {
-  const [isTrue, setTrue] = useState(startsTrue)
-  useEffect(() => {
-    if (!startsTrue) return
-    const timer = setTimeout(() => setTrue(false), NEW_FOR_MS)
-    return () => clearTimeout(timer)
-  }, [startsTrue])
-  return isTrue
-}

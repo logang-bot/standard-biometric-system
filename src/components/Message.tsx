@@ -1,15 +1,17 @@
-import { CircleAlert, TriangleAlert } from 'lucide-react'
+import { CircleAlert, Info, TriangleAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 interface MessageProps {
-  /** `waiting` solves itself or can wait, and `failed` needs someone to act. */
-  tone: 'waiting' | 'failed'
+  /** `plain` is good to know, `waiting` solves itself or can wait, and `failed`
+   *  needs someone to act. */
+  tone: 'plain' | 'waiting' | 'failed'
   title?: string
   children?: ReactNode
   action?: ReactNode
 }
 
 const LOOKS = {
+  plain: { icon: Info, box: 'bg-card', iconColor: 'text-muted-foreground' },
   waiting: { icon: TriangleAlert, box: 'bg-warning-soft text-warning-text', iconColor: 'text-warning-text' },
   failed: { icon: CircleAlert, box: 'border-destructive bg-card', iconColor: 'text-destructive' },
 }

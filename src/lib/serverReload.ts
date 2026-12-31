@@ -1,10 +1,11 @@
 import type { EventClient, ServerEvent } from './events'
-import type { DatabaseStatus, Health } from './systemStatus'
+import type { DatabaseStatus } from './systemStatus'
 
-/** Calls back each time the data has to be asked for again: when the page
- *  connects, also for the first time, when it missed events, and when the
- *  database returns. Also when it stops, because the answer is then what says
- *  that the data can't be loaded. Returns how to stop. */
+/** Calls back each time the data has to be asked for again: when the session
+ *  starts in the channel, which is after each connection, when the page missed
+ *  events, and when the database returns. Also when it stops, because the
+ *  answer is then what says that the data can't be loaded. Returns how to
+ *  stop. */
 export function onServerReload(client: EventClient, reload: () => void): () => void {
   return client.onEvent((event) => {
     if (changesWhatCanBeLoaded(event)) reload()
@@ -13,7 +14,6 @@ export function onServerReload(client: EventClient, reload: () => void): () => v
 
 /** While the database is still connecting, another event is about to arrive. */
 function changesWhatCanBeLoaded({ type, data }: ServerEvent): boolean {
-  if (type === 'resync') return true
-  if (type === 'hello') return (data as Health).database.state !== 'connecting'
+  if (type === 'resync' || type === 'session.started') return true
   return type === 'database.changed' && (data as DatabaseStatus).state !== 'connecting'
 }

@@ -57,11 +57,11 @@ server/
   tests/server/               setup, login, sessions, attempts, recovery, users, roles, activity,
                               secrets, company, leaks, channel_sessions, api_access, api_admin
 src/
-  lib/{SessionFeed,session,useIdle,users,activity}.ts
-  components/SessionProvider.tsx, useSession.ts, ServerHealth.tsx
+  lib/{SessionFeed,useSessionChannel,useIdle,sections,checks,users,activity,ActivityFeed,WholeFeed}.ts
+  components/SessionProvider.tsx, useSession.ts, ServerHealth.tsx, UserMenu.tsx, Notice.tsx
   components/access/          setup, login, choose and recover the password, code
   components/users/, components/history/, components/settings/
-  components/forms/           Field, PasswordFields and what the dialogs share
+  components/forms/           Field, PasswordFields, and how every form checks, sends and says what is wrong
   components/ui/dropdown-menu.tsx
   strings/es.ts               the only one that components import
   strings/es/                 its parts: access, users, history, settings
@@ -205,7 +205,7 @@ ConnectionProvider        the only connection. Now also adds the key to each req
 
 - **`AppData` exists only while there is a session.** When it ends, everything loaded goes with it, so the next user can't see a moment of the previous one.
 - **The key is only in the memory of `SessionFeed`.** Reloading the page asks for the login. Nothing goes to `localStorage` or to Tauri.
-- **Data is loaded with `session.started`, not with `hello`.** `SessionProvider` sends the key to the channel after `AppData` is listening. The rest of `serverReload.ts` stays.
+- **Data is loaded when its part of the page opens, and again with `session.started`, not with `hello`.** The session can start in the channel before the application is on screen, for example while the recovery code is. The rest of `serverReload.ts` stays.
 - **The recovery code is kept apart from the session**, so it stays on screen even if the session ends. The same full screen is used after the setup, the recovery and *Crear otro código*, and in the last case *Ya lo anoté* returns to *Ajustes*.
 - **Before the first answer of the server** the page can't know whether to show the setup or the login. It shows a card with only the warning of *Estado del sistema*.
 - **Going back to the section** after 15 minutes: `SessionFeed` remembers who it was and where. Someone else gets *Marcaciones*.

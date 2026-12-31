@@ -1,12 +1,11 @@
-import { screen, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
-import { pendingTerminal, punch, terminal } from '@/test/data'
-import { openApp, openConnectedApp, rowsOf, section, wait } from '@/test/openApp'
+import { screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { luis, pendingTerminal, punch, terminal } from '@/test/data'
+import { answered, main, openConnectedApp, rowsOf, section, wait } from '@/test/openApp'
 
 const TODAY = 'Marcaciones de hoy'
 const EARLIER = 'Ver marcaciones anteriores'
 
-const main = () => within(screen.getByRole('main'))
 const button = (name: string) => main().getByRole('button', { name })
 const today = (...punches: ReturnType<typeof punch>[]) => ({ day: '2026-12-28', punches })
 const saturday = { day: '2026-12-26', punches: [punch(2, '2026-12-26T12:30:00', { kind: 'exit' })] }
@@ -57,9 +56,8 @@ describe('the list of today', () => {
   })
 
   it('at midnight today is the new day, and its punches go under the previous one', async () => {
-    const { server } = await openConnectedApp({ punches: [punch(1, '14:31')] })
+    const { server } = await openConnectedApp({ punches: [punch(1, '14:31')], now: '2026-12-29T03:59:30Z' })
     server.gives('GET /api/punches', { day: '2026-12-29', punches: [] })
-    vi.setSystemTime('2026-12-29T03:59:30Z')
     await wait(31_000)
     expect(main().getByRole('heading', { name: 'Martes 29 de diciembre' })).toBeInTheDocument()
     expect(rowsOf('Marcaciones del lunes 28 de diciembre')).toHaveLength(1)
@@ -72,11 +70,13 @@ describe('earlier punches', () => {
     server.gives('GET /api/punches?before=2026-12-28', saturday)
     server.gives('GET /api/punches?before=2026-12-26', { day: null, punches: [] })
     await user.click(button(EARLIER))
+    await answered()
     expect(main().getByRole('heading', { name: 'Sábado 26 de diciembre' })).toBeInTheDocument()
     expect(main().getByText('1 marcación')).toBeInTheDocument()
     expect(rowsOf('Marcaciones del sábado 26 de diciembre')[0]).toContain('Salida')
 
     await user.click(button(EARLIER))
+    await answered()
     expect(main().getByText('No hay marcaciones anteriores.')).toBeInTheDocument()
     expect(main().queryByRole('button', { name: EARLIER })).not.toBeInTheDocument()
   })
@@ -85,6 +85,7 @@ describe('earlier punches', () => {
     const { server, user } = await openConnectedApp()
     server.gives('GET /api/punches?before=2026-12-28', saturday)
     await user.click(button(EARLIER))
+    await answered()
     expect(main().getByRole('heading', { name: 'Sábado 26 de diciembre' })).toBeInTheDocument()
     expect(main().getByText('Todavía no hay marcaciones hoy')).toBeInTheDocument()
     expect(main().getAllByRole('button', { name: EARLIER })).toHaveLength(1)
@@ -121,6 +122,14 @@ describe('without a list', () => {
     expect(section(/Terminales/)).toHaveAttribute('aria-current', 'page')
   })
 
+  it.each(['hr', 'read_only'] as const)('tells %s that an admin has to approve it, without a button', async (role) => {
+    await openConnectedApp({ as: luis({ role }), terminals: [pendingTerminal()] })
+    expect(main().getByText('Hay un terminal pendiente').parentElement).toHaveTextContent(
+      'Sus marcaciones no se guardan hasta que alguien de Administración lo apruebe.',
+    )
+    expect(main().queryByRole('button')).not.toBeInTheDocument()
+  })
+
   it('says that nobody has clocked in yet', async () => {
     await openConnectedApp()
     expect(main().getByText('Todavía no hay marcaciones hoy')).toBeInTheDocument()
@@ -136,41 +145,51 @@ describe('without a list', () => {
 })
 
 describe('problems', () => {
-  it('is quiet while it loads', () => {
-    openApp()
+  /** Another section is open, so that the test decides when this one loads. */
+  async function openFromElsewhere() {
+    const app = await openConnectedApp()
+    await app.user.click(section('Estado del sistema'))
+    return app
+  }
+
+  it('is quiet while it loads', async () => {
+    const { server, user } = await openFromElsewhere()
+    server.handles('GET /api/punches', () => new Promise(() => {}))
+    await user.click(section('Marcaciones'))
     expect(main().getByText('Cargando marcaciones…')).toBeInTheDocument()
   })
 
   it('says that they could not be loaded, and tries again', async () => {
-    const { server, user } = openApp()
+    const { server, user } = await openFromElsewhere()
     server.fails('GET /api/punches')
-    server.gives('GET /api/terminals', [terminal()])
-    await server.connect()
+    await user.click(section('Marcaciones'))
+    await answered()
     expect(main().getByRole('alert')).toHaveTextContent('No se pudieron cargar las marcacionesNo se perdió ninguna.')
     server.gives('GET /api/punches', today(punch(1, '14:31')))
     await user.click(button('Reintentar'))
+    await answered()
     expect(rowsOf(TODAY)).toHaveLength(1)
     expect(main().queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('also when the server does not answer at all', async () => {
-    const { server } = openApp()
+    const { server, user } = await openFromElsewhere()
     await server.stops()
+    await user.click(section('Marcaciones'))
     expect(main().getByRole('alert')).toHaveTextContent('No se pudieron cargar las marcaciones')
   })
 
   it('also when it opens without a database, and loads them when it returns', async () => {
-    const { server } = openApp()
+    const { server, user } = await openFromElsewhere()
     server.fails('GET /api/punches')
-    server.fails('GET /api/terminals')
-    await server.connect('connecting')
-    expect(main().getByText('Cargando marcaciones…')).toBeInTheDocument()
     await server.tells('database.changed', { state: 'unavailable' })
+    await user.click(section('Marcaciones'))
+    await answered()
     expect(main().getByRole('alert')).toHaveTextContent('No se pudieron cargar las marcaciones')
 
     server.gives('GET /api/punches', today(punch(1, '14:31')))
-    server.gives('GET /api/terminals', [terminal()])
     await server.tells('database.changed', { state: 'connected', schemaVersion: 2 })
+    await answered()
     expect(rowsOf(TODAY)).toHaveLength(1)
     expect(main().queryByRole('alert')).not.toBeInTheDocument()
   })

@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react'
+import { useQuestion } from '@/components/forms/useQuestion'
+import { Loading } from '@/components/Loading'
 import { Message } from '@/components/Message'
 import { NoTerminalYet } from '@/components/NoTerminalYet'
 import { Page } from '@/components/Page'
@@ -6,11 +8,12 @@ import { RetryMessage } from '@/components/RetryMessage'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { useAppData } from '@/components/useAppData'
 import { useConnection } from '@/components/useConnection'
-import type { Terminal } from '@/lib/terminals'
+import { useUser } from '@/components/useSession'
+import { countPending, type Terminal } from '@/lib/terminals'
 import { es } from '@/strings/es'
 import { ApproveDialog } from './ApproveDialog'
 import { BlockDialog } from './BlockDialog'
-import type { Action } from './TerminalRow'
+import type { Action, Ask } from './TerminalRow'
 import { TerminalTable } from './TerminalTable'
 
 interface Question {
@@ -20,47 +23,31 @@ interface Question {
 
 export function TerminalsSection() {
   const { reloadTerminals } = useAppData()
-  const [question, setQuestion] = useState<Question>()
-  const [isAsking, setAsking] = useState(false)
-  const [hadAlreadyChanged, setAlreadyChanged] = useState(false)
   const title = useRef<HTMLHeadingElement>(null)
-  const opener = useRef<HTMLElement>(null)
+  const question = useQuestion<Question>(title)
+  const [hadAlreadyChanged, setAlreadyChanged] = useState(false)
 
   function ask(action: Action, terminal: Terminal, button: HTMLElement) {
-    opener.current = button
-    setQuestion({ action, terminal })
     setAlreadyChanged(false)
-    setAsking(true)
+    question.ask({ action, terminal }, button)
   }
-
-  const close = () => setAsking(false)
 
   function showCurrentList() {
     setAlreadyChanged(true)
     reloadTerminals()
-    close()
+    question.close()
   }
 
-  function giveFocusBack(event: Event) {
-    event.preventDefault()
-    const target = opener.current?.isConnected ? opener.current : title.current
-    target?.focus()
-  }
-
-  const Asked = question?.action === 'block' ? BlockDialog : ApproveDialog
+  const { about, close } = question
+  const Asked = about?.action === 'block' ? BlockDialog : ApproveDialog
   return (
     <Page title={es.sections.terminals} titleRef={title}>
       {hadAlreadyChanged && <Message tone="waiting">{es.errors.terminal_status_changed}</Message>}
       <Terminals onAsk={ask} />
-      <Dialog open={isAsking} onOpenChange={setAsking}>
-        <DialogContent onCloseAutoFocus={giveFocusBack}>
-          {question && (
-            <Asked
-              terminal={question.terminal}
-              onCancel={close}
-              onSaved={close}
-              onAlreadyChanged={showCurrentList}
-            />
+      <Dialog open={question.isOpen} onOpenChange={close}>
+        <DialogContent onCloseAutoFocus={question.giveFocusBack}>
+          {about && (
+            <Asked terminal={about.terminal} onCancel={close} onSaved={close} onAlreadyChanged={showCurrentList} />
           )}
         </DialogContent>
       </Dialog>
@@ -68,22 +55,26 @@ export function TerminalsSection() {
   )
 }
 
-function Terminals({ onAsk }: { onAsk: (action: Action, terminal: Terminal, button: HTMLElement) => void }) {
+function Terminals({ onAsk }: { onAsk: Ask }) {
   const { status } = useConnection()
   const { terminals, haveTerminalsFailed, reloadTerminals } = useAppData()
+  const isAdmin = useUser().role === 'admin'
+  const pending = countPending(terminals)
+  const isWaiting = !isAdmin && pending > 0
   const hasFailed = haveTerminalsFailed || (status === 'closed' && !terminals)
   if (!terminals && !hasFailed) {
-    return (
-      <p role="status" className="text-muted-foreground">
-        {es.terminals.loading}
-      </p>
-    )
+    return <Loading>{es.terminals.loading}</Loading>
   }
   return (
     <>
+      {isWaiting && (
+        <Message tone="waiting" title={es.punches.waiting.title(pending)}>
+          {es.terminals.waitingForAdmin(pending)}
+        </Message>
+      )}
       {hasFailed && <RetryMessage failure={es.terminals.loadFailed} onRetry={reloadTerminals} />}
       {!hasFailed && terminals?.length === 0 && <NoTerminalYet appearsHere />}
-      {terminals && terminals.length > 0 && <TerminalTable terminals={terminals} onAsk={onAsk} />}
+      {terminals && terminals.length > 0 && <TerminalTable terminals={terminals} onAsk={isAdmin ? onAsk : undefined} />}
     </>
   )
 }

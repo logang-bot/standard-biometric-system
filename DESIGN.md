@@ -59,7 +59,7 @@ shadows: sm 0 1px 2px rgba(16,32,42,.05); md 0 4px 12px rgba(16,32,42,.07); lg 0
 - Focus is a solid 3px `--ring`. Inside the menu it is `--menu-mark`, because the ring can't be seen on a dark surface.
 - The title of a page, the count of the day and the recovery code are 32px. Nothing else is that big.
 - A link to another screen is `--primary`, in 600 and underlined. What does something is a button.
-- Body text is 16px. 14px is only for secondary data, such as a version.
+- Body text is 16px. 14px is only for secondary data, such as a version, and for the error below a field, so that it also fits below a narrow one.
 - Weights: 400 for text, 600 for labels, 700 for headings. Never below 400.
 - Distances: 24 inside a card, 32 around a page and between its groups.
 - A form has one column. In a wide one, two short fields that belong together go side by side, such as a password and its repetition.

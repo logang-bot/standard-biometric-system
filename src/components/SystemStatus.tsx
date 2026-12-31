@@ -4,12 +4,12 @@ import { DATABASE_TONES, SERVER_TONES, shownDatabaseState } from '@/lib/systemSt
 import { es } from '@/strings/es'
 import { Page } from './Page'
 import { StatusRow } from './StatusRow'
-import { useAppData } from './useAppData'
 import { useConnection } from './useConnection'
+import { useServerHealth } from './useServerHealth'
 
 export function SystemStatus() {
   const { status } = useConnection()
-  const { health } = useAppData()
+  const { health } = useServerHealth()
   const database = shownDatabaseState(status, health)
   const version = status === 'open' && health ? es.version(health.version) : undefined
 

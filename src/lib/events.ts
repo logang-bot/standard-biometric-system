@@ -76,6 +76,12 @@ export class EventClient {
     return this.reloads.add(listener)
   }
 
+  /** Without a connection it is lost: whoever sends it does it again after the
+   *  next `hello`. */
+  send(message: unknown): void {
+    if (this.current === 'open') this.socket?.send(JSON.stringify(message))
+  }
+
   private connect(): void {
     const socket = new WebSocket(this.url)
     this.socket = socket

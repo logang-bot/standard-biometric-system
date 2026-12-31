@@ -1,12 +1,18 @@
+import { canOpen, type SectionName } from '@/lib/sections'
+import { countPending } from '@/lib/terminals'
 import { es } from '@/strings/es'
-import { SECTIONS, type SectionName } from './sections'
+import { SECTIONS } from './sections'
 import { useAppData } from './useAppData'
+import { useUser } from './useSession'
 
 const { withPending } = es.sections
 
 const MARK_POSITIONS: Record<SectionName, string> = {
   punches: 'top-4',
   terminals: 'top-15',
+  users: 'top-26',
+  history: 'top-37',
+  settings: 'top-48',
   system: 'top-[calc(100%-3.5rem)]',
 }
 
@@ -16,8 +22,9 @@ interface NavigationProps {
 }
 
 export function Navigation({ open, onOpen }: NavigationProps) {
-  const { terminals = [] } = useAppData()
-  const pending = terminals.filter(({ status }) => status === 'pending').length
+  const { terminals } = useAppData()
+  const { role } = useUser()
+  const pending = role === 'admin' ? countPending(terminals) : 0
   return (
     <nav
       aria-label={es.sections.label}
@@ -27,7 +34,7 @@ export function Navigation({ open, onOpen }: NavigationProps) {
         aria-hidden
         className={`absolute inset-x-4 h-10 rounded-md bg-menu-open transition-[top] duration-350 ease-spring before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-menu-mark ${MARK_POSITIONS[open]}`}
       />
-      {SECTIONS.map(({ name, icon: Icon }) => (
+      {SECTIONS.filter(({ name }) => canOpen(role, name)).map(({ name, icon: Icon }) => (
         <button
           key={name}
           type="button"
@@ -48,7 +55,7 @@ export function Navigation({ open, onOpen }: NavigationProps) {
 
 function PendingCount({ count }: { count: number }) {
   return (
-    <span className="ml-auto min-w-6 rounded-full bg-warning-soft px-2 py-0.5 text-center text-sm text-warning-text @max-[900px]/window:absolute @max-[900px]/window:top-0 @max-[900px]/window:right-0">
+    <span className="ml-auto min-w-6 rounded-full bg-warning-soft px-2 py-0.5 text-center text-sm text-warning-text @max-[900px]/window:absolute @max-[900px]/window:-top-1 @max-[900px]/window:-right-1 @max-[900px]/window:scale-75">
       {count}
     </span>
   )

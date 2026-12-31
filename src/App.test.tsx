@@ -4,11 +4,10 @@ import type { SettingsProblem } from '@/lib/backend'
 import type { DatabaseState } from '@/lib/systemStatus'
 import { es } from '@/strings/es'
 import { FakeSocket } from '@/test/FakeSocket'
-import { pendingTerminal, terminal } from '@/test/data'
-import { openApp, openConnectedApp, section, wait } from '@/test/openApp'
+import { luis, pendingTerminal, terminal, user as ana } from '@/test/data'
+import { heading, openConnectedApp, section, wait } from '@/test/openApp'
 import App from './App'
 
-const heading = (name: string) => screen.getByRole('heading', { level: 2, name })
 const header = () => within(screen.getByRole('banner'))
 
 describe('sections', () => {
@@ -21,7 +20,7 @@ describe('sections', () => {
 
   it('changes with the keyboard', async () => {
     const { user } = await openConnectedApp()
-    await user.tab()
+    section('Marcaciones').focus()
     await user.tab()
     expect(section('Terminales')).toHaveFocus()
     await user.keyboard('{Enter}')
@@ -32,7 +31,7 @@ describe('sections', () => {
 
   it('shows its name when only the icon fits', async () => {
     await openConnectedApp()
-    for (const name of ['Marcaciones', 'Terminales', 'Estado del sistema']) {
+    for (const name of ['Marcaciones', 'Terminales', 'Usuarios', 'Historial', 'Ajustes', 'Estado del sistema']) {
       expect(section(name)).toHaveAttribute('title', name)
     }
   })
@@ -49,6 +48,26 @@ describe('sections', () => {
     expect(section('Terminales')).toHaveTextContent(/^Terminales$/)
   })
 
+  it.each(['hr', 'read_only'] as const)('has only the ones that %s may open, without the pending terminals', async (role) => {
+    await openConnectedApp({ as: luis({ role }), terminals: [pendingTerminal()] })
+    const menu = within(screen.getByRole('navigation', { name: 'Secciones' }))
+    const names = menu.getAllByRole('button').map((button) => button.textContent)
+    expect(names).toEqual(['Marcaciones', 'Terminales', 'Estado del sistema'])
+  })
+
+  it('follow a new role while the window is open', async () => {
+    const { server, user } = await openConnectedApp({ terminals: [pendingTerminal()] })
+    server.gives('GET /api/users', [])
+    await user.click(section('Usuarios'))
+    await server.tells('session.changed', ana({ role: 'hr' }))
+    expect(heading('Marcaciones')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Usuarios' })).not.toBeInTheDocument()
+    expect(section('Terminales')).toHaveTextContent(/^Terminales$/)
+    await server.tells('session.changed', ana())
+    expect(section('Usuarios')).toBeInTheDocument()
+    expect(heading('Marcaciones')).toBeInTheDocument()
+  })
+
   it('says in every section whether the server answers', async () => {
     const { server, user } = await openConnectedApp()
     await user.click(section('Terminales'))
@@ -63,16 +82,15 @@ const server = () => row('Servidor')
 const database = () => row('Base de datos')
 
 describe('system status', () => {
-  async function openStatus(state?: DatabaseState) {
-    const app = openApp()
+  async function openStatus(state: DatabaseState = 'connected') {
+    const app = await openConnectedApp()
     await app.user.click(section('Estado del sistema'))
-    if (state) await app.server.connect(state)
+    if (state !== 'connected') await app.server.tells('database.changed', { state })
     return app
   }
 
-  it('opens without a server', async () => {
+  it('says that the server stopped', async () => {
     const app = await openStatus()
-    expect(server().getByText('Conectando…')).toBeInTheDocument()
     await app.server.stops()
     expect(server().getByText('Sin conexión, reintentando…')).toBeInTheDocument()
     expect(server().getByText(/no responde. Revisa que esté iniciado/)).toBeInTheDocument()
@@ -80,7 +98,7 @@ describe('system status', () => {
   })
 
   it('shows both as connected, with nothing to solve', async () => {
-    await openStatus('connected')
+    await openStatus()
     expect(server().getByText('Conectado')).toBeInTheDocument()
     expect(server().getByText('Versión 0.1.0')).toBeInTheDocument()
     expect(database().getByText('Conectada')).toBeInTheDocument()

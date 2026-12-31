@@ -3,6 +3,8 @@ import { vi } from 'vitest'
 /** A WebSocket that the test controls. */
 export class FakeSocket {
   static all: FakeSocket[] = []
+  /** What the server of the test does with a message of the page. */
+  static onSent: (message: { type: string; key?: string }) => void = () => {}
   onopen: (() => void) | null = null
   onclose: (() => void) | null = null
   onmessage: ((message: { data: unknown }) => void) | null = null
@@ -16,11 +18,16 @@ export class FakeSocket {
 
   static install(): void {
     FakeSocket.all = []
+    FakeSocket.onSent = () => {}
     vi.stubGlobal('WebSocket', FakeSocket)
   }
 
   static get latest(): FakeSocket {
     return FakeSocket.all.at(-1)!
+  }
+
+  send(text: string): void {
+    FakeSocket.onSent(JSON.parse(text))
   }
 
   open(): void {

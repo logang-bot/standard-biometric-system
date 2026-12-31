@@ -1,9 +1,9 @@
 import type { FormEvent } from 'react'
+import { DialogButtons } from '@/components/forms/DialogButtons'
 import { Message } from '@/components/Message'
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { calledAs, type Terminal } from '@/lib/terminals'
 import { es } from '@/strings/es'
-import { DialogButtons } from './DialogButtons'
 import { useTerminalChange, type Outcome } from './useTerminalChange'
 
 const TEXTS = es.terminals.block
@@ -14,11 +14,11 @@ interface BlockDialogProps extends Outcome {
 }
 
 export function BlockDialog({ terminal, onCancel, ...outcome }: BlockDialogProps) {
-  const { isSaving, problem, save } = useTerminalChange(outcome)
+  const { isSaving, problem, change } = useTerminalChange(outcome)
 
   function block(event: FormEvent) {
     event.preventDefault()
-    void save(`/api/terminals/${terminal.id}/block`)
+    void change(`/api/terminals/${terminal.id}/block`)
   }
 
   return (
@@ -28,13 +28,7 @@ export function BlockDialog({ terminal, onCancel, ...outcome }: BlockDialogProps
         <DialogDescription>{TEXTS.help}</DialogDescription>
       </div>
       {problem && <Message tone="failed">{TEXTS.failed}</Message>}
-      <DialogButtons
-        look="destructive"
-        confirm={TEXTS.confirm}
-        saving={TEXTS.saving}
-        isSaving={isSaving}
-        onCancel={onCancel}
-      />
+      <DialogButtons texts={TEXTS} look="destructive" isSaving={isSaving} onCancel={onCancel} />
     </form>
   )
 }

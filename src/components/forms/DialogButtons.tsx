@@ -7,6 +7,8 @@ interface DialogButtonsProps {
   texts: SubmitTexts
   isSaving: boolean
   look?: 'primary' | 'destructive'
+  /** The main one can't be used for now. */
+  disabled?: boolean
   onCancel: () => void
 }
 

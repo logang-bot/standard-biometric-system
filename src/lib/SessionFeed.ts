@@ -16,6 +16,8 @@ export type Farewell = 'idle' | 'ended' | 'setupDone'
 export interface RecoveryCode {
   code: string
   username: string
+  /** Another one was written down before, and no longer works. */
+  replacesAnother: boolean
 }
 
 export interface SessionOnScreen {
@@ -60,9 +62,10 @@ export class SessionFeed extends Feed<SessionOnScreen> implements KeyHolder {
   readonly opened = ({ key, user, recoveryCode }: Opened): void => {
     this.openKey = key
     const section = user.id === this.lastUserId ? this.current.section : FIRST_SECTION
+    const { isSetupNeeded: wasSetup } = this.current
     this.change({ section, isSetupNeeded: false, farewell: undefined })
     this.changed(user)
-    if (recoveryCode) this.showCode(recoveryCode)
+    if (recoveryCode) this.showCode(recoveryCode, !wasSetup)
   }
 
   readonly changed = (user: User): void => {
@@ -70,9 +73,9 @@ export class SessionFeed extends Feed<SessionOnScreen> implements KeyHolder {
     this.change({ user, section: canOpen(user.role, section) ? section : FIRST_SECTION })
   }
 
-  readonly showCode = (code: string): void => {
+  readonly showCode = (code: string, replacesAnother: boolean): void => {
     const { user } = this.current
-    if (user) this.change({ recoveryCode: { code, username: user.username } })
+    if (user) this.change({ recoveryCode: { code, username: user.username, replacesAnother } })
   }
 
   readonly wroteCodeDown = (): void => this.change({ recoveryCode: undefined })

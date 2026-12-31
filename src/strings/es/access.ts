@@ -15,6 +15,8 @@ export const access = {
     companyMissing: 'Escribe el nombre de la empresa.',
     ownNameMissing: 'Escribe tu nombre.',
     codeMissing: 'Escribe el código de recuperación.',
+    usernameMissing: 'Escribe tu usuario.',
+    passwordMissing: 'Escribe tu contraseña.',
     currentMissing: 'Escribe tu contraseña actual.',
     differentPasswords: 'Las contraseñas no son iguales.',
     sameAsTemporary: 'Elige una distinta de la temporal.',
@@ -34,6 +36,12 @@ export const access = {
     help: 'Sirve para entrar si se olvida la contraseña de Administración. No se volverá a mostrar.',
     username: 'Usuario:',
     confirm: 'Ya lo anoté',
+  },
+  /** One that takes the place of another, which is still on some paper. */
+  newCode: {
+    title: 'Nuevo código de recuperación',
+    writeItDown: 'Anótalo en papel y tacha el anterior, que ya no sirve',
+    help: 'Guárdalo lejos de esta PC. Sirve para entrar si se olvida la contraseña de Administración. No se volverá a mostrar.',
   },
   login: {
     title: 'Iniciar sesión',
@@ -55,8 +63,8 @@ export const access = {
   },
   forgot: {
     title: 'Olvidé mi contraseña',
-    forOthers: 'Si no eres de Administración, pide una contraseña temporal a quien administra el sistema.',
-    forAdmins: 'Si eres de Administración, usa el código que se anotó en la configuración inicial.',
+    forOthers: 'Si no administras este sistema, pide una contraseña temporal a quien lo administra.',
+    forAdmins: 'Si lo administras, usa el último código de recuperación que se anotó.',
     confirm: 'Cambiar contraseña y entrar',
     saving: 'Guardando…',
     failed: 'No se pudo cambiar la contraseña. Intenta de nuevo en unos segundos.',

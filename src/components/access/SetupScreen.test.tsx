@@ -48,6 +48,7 @@ it('saves everything, shows the code, and only the button opens the application'
     password: 'una clave',
   })
   expect(heading('Código de recuperación')).toBeInTheDocument()
+  expect(main().queryByText(/anterior/)).not.toBeInTheDocument()
   expect(main().getByText(CODE)).toBeInTheDocument()
   expect(main().getByText('ana.rojas')).toBeInTheDocument()
   await user.keyboard('{Escape}')
@@ -79,6 +80,18 @@ it('says what is wrong with each field, and sends nothing', async () => {
   expect(field('Nombre completo')).toBeInvalid()
 })
 
+it('goes to what is still wrong each time that it is sent, and not while writing', async () => {
+  const { server, user } = await openSetup()
+  await user.click(confirm())
+  await user.type(field('Nombre de la empresa'), 'Illimani')
+  expect(field('Nombre de la empresa')).toHaveFocus()
+  await user.keyboard('{Enter}')
+  expect(field('Nombre completo')).toHaveFocus()
+  await user.click(confirm())
+  expect(field('Nombre completo')).toHaveFocus()
+  expect(server.asked).not.toContain(SETUP)
+})
+
 it('keeps what was written when it could not be saved', async () => {
   const { server, user } = await openSetup()
   server.fails(SETUP)
@@ -89,6 +102,16 @@ it('keeps what was written when it could not be saved', async () => {
   expect(field('Nombre completo')).toHaveValue('Ana Rojas')
   expect(field('Contraseña')).toHaveValue('una clave')
   expect(confirm()).toBeEnabled()
+})
+
+it('is sent once, even if someone goes on writing meanwhile', async () => {
+  const { server, user } = await openSetup()
+  server.handles(SETUP, () => new Promise(() => {}))
+  await fillIn(user)
+  await user.click(confirm())
+  await user.type(field('Nombre completo'), 'x{Enter}')
+  expect(main().getByRole('button', { name: 'Creando…' })).toBeDisabled()
+  expect(server.timesAsked(SETUP)).toBe(1)
 })
 
 it('says that the username belongs to an earlier user', async () => {
@@ -121,4 +144,16 @@ it('hides the form while there is no database, and returns with what was written
   await server.tells('database.changed', { state: 'connected', schemaVersion: 3 })
   await wait(0)
   expect(field('Nombre completo')).toHaveValue('Ana')
+})
+
+it('returns to the field that was being written, so that a password never ends in another one', async () => {
+  const { server, user } = await openSetup()
+  await user.type(field('Contraseña'), 'una ')
+  await server.tells('database.changed', { state: 'unavailable' })
+  await server.tells('database.changed', { state: 'connected', schemaVersion: 3 })
+  await wait(0)
+  expect(field('Contraseña')).toHaveFocus()
+  await user.keyboard('clave')
+  expect(field('Contraseña')).toHaveValue('una clave')
+  expect(field('Nombre de la empresa')).toHaveValue('')
 })

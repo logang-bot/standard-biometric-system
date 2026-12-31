@@ -44,7 +44,7 @@ Copy `server.example.toml` as `server.toml`, write the database's user and passw
 - [ ] Approve it with a name. Its punches appear in *Marcaciones* by themselves, each one marked *Nueva* for a few seconds.
 - [ ] Stop the server for a minute. The list stays with a warning. After starting it again, the punches of that minute are there.
 - [ ] Stop the simulator. Between 5 and 6 minutes later the app says *Sin conexión desde* and the time.
-- [ ] The dialog to approve is glass: the page is seen through it, blurred, and its text is easy to read. With Windows' transparency effects off it is solid white.
+- [ ] In a window wider than 1200px, the dialog to approve is glass: the page is seen through it, blurred, and its text is easy to read. In the window as it opens the glass is thicker, and its text is easy to read over the menu too. With Windows' transparency effects off it is solid white.
 - [ ] With the address `0.0.0.0:8081`, Windows' firewall asks whether to allow `attendance-server.exe` the first time. After allowing it on private networks, another device on the network that opens `http://<address of this PC>:8081/` gets `ERROR`, which means that it reached the server.
 - [ ] That other device can't open `http://<address of this PC>:8080/`.
 
@@ -55,7 +55,7 @@ Copy `server.example.toml` as `server.toml`, write the database's user and passw
 - [ ] `npm start` shows *Configuración inicial* the first time. The first field has the focus, with a teal outline, and Tab goes through the form in order.
 - [ ] The menu with your name opens and closes smoothly, also with the keyboard. After *Cambiar contraseña*, the notice at the bottom right goes away by itself.
 
-- [ ] With `npm start` and `npm run simulator`, open *Terminales* and press *Aprobar*. The dialog is glass: the page behind it is blurred, and its text is easy to read.
+- [ ] With `npm start` and `npm run simulator`, open *Terminales* and press *Aprobar*. The dialog is glass, thicker in a window under 1200px: the page behind it is blurred, and its text is easy to read.
 - [ ] Opening it, closing it, and changing section are smooth.
 
 ## 4. The real terminal

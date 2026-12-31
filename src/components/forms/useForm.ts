@@ -1,6 +1,6 @@
-import type { FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useFields, type Problems } from './useFields'
-import { useSave } from './useSave'
+import { useSave, type Problem } from './useSave'
 
 interface FormRules<Values> {
   first: Values
@@ -11,36 +11,57 @@ interface FormRules<Values> {
   /** What a code of the server says about the fields. Without this, it is
    *  about the whole form. */
   explain?: (problem: string) => Problems<Values>
+  /** The field that has to be written again after this problem, if any. */
+  clears?: (problem: string) => keyof Values | undefined
 }
 
 export interface FormField {
   value: string
   problem: string | undefined
   onWrite: (text: string) => void
+  autoFocus?: boolean
+  onFocus?: () => void
 }
 
 /** The fields of a form, and what is wrong with each one. What was written
  *  stays until it is saved. */
 export function useForm<Values extends Record<string, string>>(rules: FormRules<Values>) {
-  const fields = useFields(rules.first)
-  const { isSaving, problem, setProblem, save } = useSave({
+  const fields = useRefusedFields(rules.first)
+  const { setProblem, save, ...state } = useSave({
     onSaved: rules.onSaved,
-    onProblem: (code) => (showIn(fields, rules.explain?.(code)) ? undefined : code),
+    onProblem: (code) => leftToSay(rules, fields, code),
   })
   const field = (name: keyof Values) => fieldIn(fields, name, () => setProblem(undefined))
   const submit = sendIfRight(rules, fields, save)
-  return { field, submit, wrongCount: count(fields.wrong), isSaving, problem }
+  return { ...state, field, submit, refusals: fields.refusals }
 }
 
-type Fields<Values extends Record<string, string>> = ReturnType<typeof useFields<Values>>
+type Fields<Values extends Record<string, string>> = ReturnType<typeof useRefusedFields<Values>>
 
-/** Returns whether there is anything to show. */
-function showIn<Values extends Record<string, string>>(fields: Fields<Values>, found: Problems<Values> = {}): boolean {
-  fields.setWrong(found)
-  return count(found) > 0
+/** Counts how many times something was wrong when it was sent, because the
+ *  second time can have the same problem as the first. */
+function useRefusedFields<Values extends Record<string, string>>(first: Values) {
+  const { setWrong, ...fields } = useFields(first)
+  const [refusals, setRefusals] = useState(0)
+  const refuseIfWrong = (found: Problems<Values> = {}): boolean => {
+    const isWrong = Object.values(found).some(Boolean)
+    setWrong(found)
+    if (isWrong) setRefusals((before) => before + 1)
+    return isWrong
+  }
+  return { ...fields, refusals, refuseIfWrong }
 }
 
-const count = (problems: object) => Object.values(problems).filter(Boolean).length
+/** What isn't about a field is said about the whole form. */
+function leftToSay<Values extends Record<string, string>>(
+  { clears, explain }: FormRules<Values>,
+  fields: Fields<Values>,
+  code: string,
+): Problem {
+  const cleared = clears?.(code)
+  if (cleared) fields.write(cleared, '')
+  return fields.refuseIfWrong(explain?.(code)) ? undefined : code
+}
 
 function fieldIn<Values extends Record<string, string>>(
   { values, wrong, write }: Fields<Values>,
@@ -61,6 +82,6 @@ function sendIfRight<Values extends Record<string, string>>(
 ) {
   return (event: FormEvent) => {
     event.preventDefault()
-    if (!showIn(fields, rules.check(fields.values))) void save(() => rules.send(fields.values))
+    if (!fields.refuseIfWrong(rules.check(fields.values))) void save(() => rules.send(fields.values))
   }
 }

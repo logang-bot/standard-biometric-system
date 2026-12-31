@@ -169,11 +169,11 @@ export const es = {
     connected: { text: 'Conectada' },
     unavailable: {
       text: 'Sin conexión, reintentando…',
-      help: 'PostgreSQL no responde o no acepta al usuario. Revisa que esté iniciado y que la configuración del servidor sea correcta. La conexión se recupera sola.',
+      help: 'La conexión se recupera sola. Si sigue así en unos minutos, avisa a quien cuida esta PC, para que revise que PostgreSQL esté iniciado y que la configuración del servidor sea correcta.',
     },
     too_new: {
       text: 'Creada por una versión más nueva',
-      help: 'Actualiza el servidor a la versión más reciente. No se cambió ningún dato.',
+      help: 'Avisa a quien cuida esta PC, para que actualice el servidor a la versión más reciente. No se cambió ningún dato.',
     },
     migration_failed: {
       text: 'No se pudo actualizar',
@@ -223,7 +223,7 @@ export const es = {
     username_taken: 'Ya hay un usuario con ese nombre de usuario.',
     last_admin: 'Tiene que haber otra persona activa de Administración.',
     setup_done: 'La configuración inicial ya estaba hecha. Inicia sesión.',
-    not_an_admin: 'Ese usuario no es de Administración o está desactivado.',
+    not_an_admin: 'Ese usuario no administra el sistema o está desactivado.',
     terminal_status_changed: 'El estado de este terminal ya había cambiado. Esta es la lista actual.',
     too_many_attempts: 'Demasiados intentos. Espera 30 segundos e intenta de nuevo.',
     database_unavailable: 'La base de datos no está disponible. Intenta de nuevo en unos segundos.',

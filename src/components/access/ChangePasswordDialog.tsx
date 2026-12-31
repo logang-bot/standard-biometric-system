@@ -27,6 +27,8 @@ const FIELD_PROBLEMS: Record<string, Problems<Values> | undefined> = {
   same_password: { password: es.errors.same_password },
 }
 
+/** It is told that it was saved even if it was closed meanwhile: the password
+ *  that they know no longer works. */
 export function ChangePasswordDialog({ onCancel, onSaved }: { onCancel: () => void; onSaved: () => void }) {
   const { api, session } = useConnection()
   const change = useForm({
@@ -35,8 +37,8 @@ export function ChangePasswordDialog({ onCancel, onSaved }: { onCancel: () => vo
     send: ({ current, password }) =>
       api
         .put<User>('/api/session/password', { currentPassword: current, newPassword: password })
-        .then(session.changed),
-    onSaved,
+        .then(session.changed)
+        .then(onSaved),
     explain: (code) => FIELD_PROBLEMS[code] ?? {},
   })
   return (
@@ -50,6 +52,7 @@ export function ChangePasswordDialog({ onCancel, onSaved }: { onCancel: () => vo
       <DialogButtons
         texts={{ confirm: TEXTS.title, saving: TEXTS.saving }}
         isSaving={change.isSaving}
+        disabled={change.isWaiting}
         onCancel={onCancel}
       />
     </Form>

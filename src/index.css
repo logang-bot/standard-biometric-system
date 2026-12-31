@@ -98,6 +98,14 @@
   --shadow-sm: 0 1px 2px rgba(16, 32, 42, 0.05);
   --shadow-md: 0 4px 12px rgba(16, 32, 42, 0.07);
   --shadow-lg: 0 16px 40px rgba(16, 32, 42, 0.18);
+
+  /* The glass of a dialog. Over the dark menu it needs to be thicker, or its
+     text can't be read. */
+  --glass: rgba(255, 255, 255, 0.55);
+  --glass-over-menu: rgba(255, 255, 255, 0.85);
+  --glass-shine: rgba(255, 255, 255, 0.45);
+  --glass-border: rgba(255, 255, 255, 0.75);
+  --shadow-glass: inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(255, 255, 255, 0.5);
 }
 
 @layer base {

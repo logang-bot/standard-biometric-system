@@ -8,12 +8,13 @@ import { AccessCard } from './AccessCard'
 const TEXTS = es.access.code
 
 /** The only time that this code is shown. */
-export function RecoveryCodeScreen({ code, username }: RecoveryCode) {
+export function RecoveryCodeScreen({ code, username, replacesAnother }: RecoveryCode) {
   const { feed } = useSession()
+  const { title, writeItDown, help } = replacesAnother ? es.access.newCode : TEXTS
   return (
-    <AccessCard isWide title={TEXTS.title}>
-      <p className="font-semibold">{TEXTS.writeItDown}</p>
-      <p>{TEXTS.help}</p>
+    <AccessCard isWide title={title}>
+      <p className="font-semibold">{writeItDown}</p>
+      <p>{help}</p>
       <p className="rounded-md bg-muted p-4 text-center text-3xl leading-normal font-bold tracking-[0.12em] select-text">
         {code}
       </p>

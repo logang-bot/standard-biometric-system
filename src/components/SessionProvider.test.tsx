@@ -34,6 +34,19 @@ describe('what is shown', () => {
     expect(heading('Configuración inicial')).toBeInTheDocument()
   })
 
+  it('asks again by itself when only the question about the setup failed', async () => {
+    const { server } = openApp()
+    server.fails('GET /api/setup', 500, 'internal')
+    await server.connect()
+    expect(main().getByText('Conectando…')).toBeInTheDocument()
+    server.gives('GET /api/setup', { needed: false })
+    await wait(5000)
+    expect(heading('Iniciar sesión')).toBeInTheDocument()
+    const asked = server.timesAsked('GET /api/setup')
+    await wait(20_000)
+    expect(server.timesAsked('GET /api/setup')).toBe(asked)
+  })
+
   it('says it as something to solve when it does not solve itself', async () => {
     const { server } = openApp()
     server.fails('GET /api/setup')

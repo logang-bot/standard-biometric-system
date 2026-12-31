@@ -1,6 +1,6 @@
 import { Field } from '@/components/forms/Field'
 import { Form } from '@/components/forms/Form'
-import { FormProblem, MUST_WAIT, WAIT_MS } from '@/components/forms/FormProblem'
+import { FormProblem } from '@/components/forms/FormProblem'
 import { Pair } from '@/components/forms/Pair'
 import { PasswordFields } from '@/components/forms/PasswordFields'
 import { SubmitButton } from '@/components/forms/SubmitButton'
@@ -12,9 +12,9 @@ import { useConnection } from '@/components/useConnection'
 import { useServerProblem } from '@/components/useServerProblem'
 import { missing, passwordProblems, usernameProblem } from '@/lib/checks'
 import type { Opened } from '@/lib/SessionFeed'
-import { useForAWhile } from '@/lib/useForAWhile'
 import { es } from '@/strings/es'
 import { AccessCard } from './AccessCard'
+import { ServerProblemMessage } from './ServerProblemMessage'
 
 const TEXTS = es.access.forgot
 const { fields, problems } = es.access
@@ -35,19 +35,15 @@ const FIELD_PROBLEMS: Record<string, Problems<Values> | undefined> = {
 
 /** An admin gets back in with the recovery code. Anyone else asks an admin,
  *  and that is the first thing it says. */
-export function ForgotPasswordScreen({ onBack }: { onBack: () => void }) {
+export function ForgotPasswordScreen({ username, onBack }: { username: string; onBack: () => void }) {
   const { api, session } = useConnection()
   const serverProblem = useServerProblem()
-  const { isTrue: isWaiting, start: wait } = useForAWhile(WAIT_MS)
   const recovery = useForm({
-    first: EMPTY,
+    first: { ...EMPTY, username },
     check,
     send: ({ code, username, password }) =>
       api.post<Opened>('/api/recovery', { code, username, newPassword: password }).then(session.opened),
-    explain: (code) => {
-      if (code === MUST_WAIT) wait()
-      return FIELD_PROBLEMS[code] ?? {}
-    },
+    explain: (code) => FIELD_PROBLEMS[code] ?? {},
   })
   return (
     <AccessCard isWide title={TEXTS.title}>
@@ -60,11 +56,11 @@ export function ForgotPasswordScreen({ onBack }: { onBack: () => void }) {
           <PasswordFields label={fields.newPassword} field={recovery.field} />
         </Pair>
         {serverProblem ? (
-          <Message tone={serverProblem.tone}>{serverProblem.help}</Message>
+          <ServerProblemMessage problem={serverProblem} />
         ) : (
-          <FormProblem problem={isWaiting ? MUST_WAIT : recovery.problem} failed={TEXTS.failed} />
+          <FormProblem problem={recovery.problem} failed={TEXTS.failed} />
         )}
-        <SubmitButton texts={TEXTS} isSaving={recovery.isSaving} disabled={isWaiting || Boolean(serverProblem)} />
+        <SubmitButton texts={TEXTS} isSaving={recovery.isSaving} disabled={recovery.isWaiting || Boolean(serverProblem)} />
       </Form>
       <Link onClick={onBack}>{TEXTS.back}</Link>
     </AccessCard>

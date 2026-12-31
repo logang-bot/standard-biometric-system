@@ -59,20 +59,38 @@ A user SHALL log in with their username and password. Capitals and spaces at the
 - **THEN** the three get the same answer, *El usuario o la contraseña no son correctos*
 
 #### Scenario: What was written
-- **WHEN** a login is refused
+- **WHEN** a login is refused, because something doesn't match or has to wait
 - **THEN** the username stays written, the password is cleared, and the focus is on the password
 
+#### Scenario: Could not be checked
+- **WHEN** the login fails because the server or the database doesn't answer
+- **THEN** the application says so, and both the username and the password stay written
+
+#### Scenario: Field missing
+- **WHEN** someone confirms with the username or the password empty
+- **THEN** nothing is sent, so it doesn't count as a wrong attempt, each empty field says what is missing, and the focus is on the first one
+
 ### Requirement: Wait after wrong attempts
-After 5 wrong passwords in a row for a username, whether it exists or not, that username SHALL be refused for 30 seconds with status 429 and code `too_many_attempts`, even with the right password. The recovery code SHALL have a count of its own. A right entry SHALL set its count back to zero.
+After 5 wrong passwords in a row for a username, whether it exists or not, that username SHALL be refused for 30 seconds with status 429 and code `too_many_attempts`, even with the right password. The recovery code SHALL have a count of its own. A right entry SHALL set its count back to zero. Wherever the application is told to wait, it SHALL say so for those 30 seconds and no longer, and SHALL send nothing meanwhile.
 
 #### Scenario: Fifth wrong password
 - **WHEN** a wrong password is written for the fifth time in a row
 - **THEN** the application says to wait 30 seconds, and the right password is refused until they pass
 
+#### Scenario: The wait is over
+- **GIVEN** the login, the recovery, *Cambiar contraseña* or *Crear otro código* says to wait
+- **WHEN** 30 seconds pass without anything being written
+- **THEN** the text goes away, and its button can be used again
+
 #### Scenario: Other users
 - **GIVEN** one username is waiting
 - **WHEN** another user logs in
 - **THEN** they are logged in
+
+#### Scenario: Looking at the recovery meanwhile
+- **GIVEN** a username is waiting in the login
+- **WHEN** someone opens *Olvidé mi contraseña* and returns before the 30 seconds pass
+- **THEN** the username is still written, the password is empty, and the login still waits
 
 #### Scenario: Not in a row
 - **WHEN** four wrong passwords are followed by the right one, and later by another wrong one
@@ -106,6 +124,11 @@ After 15 minutes without a click, a key or scrolling, the application SHALL end 
 - **GIVEN** 14 minutes passed without use
 - **WHEN** the user presses a key
 - **THEN** the session stays open for another 15 minutes
+
+#### Scenario: Said only once
+- **GIVEN** the login says why the session was closed
+- **WHEN** someone tries to log in, is refused, and writes again
+- **THEN** it isn't said again
 
 #### Scenario: PC asleep
 - **GIVEN** the PC went to sleep with a session open
@@ -214,8 +237,13 @@ A user SHALL be able to change their password from the header, writing the curre
 - **WHEN** they write a wrong current password
 - **THEN** nothing changes, and the field says that it isn't the current one
 
+#### Scenario: Closed while it was being saved
+- **GIVEN** the new password was sent and the server hasn't answered yet
+- **WHEN** the user closes the dialog, and the server saves it
+- **THEN** the application says that the password changed, because the earlier one no longer works
+
 ### Requirement: Recovery code
-With the right recovery code, anyone SHALL be able to choose a new password for an active admin, whose username they write. It SHALL end the sessions of that admin and open a new one. The code SHALL then stop working, and another SHALL be shown. Capitals, spaces and dashes in the code SHALL NOT matter.
+With the right recovery code, anyone SHALL be able to choose a new password for an active admin, whose username they write. It SHALL end the sessions of that admin and open a new one. The code SHALL then stop working, and another SHALL be shown. Capitals, spaces and dashes in the code SHALL NOT matter. Before asking for anything, the screen SHALL say what someone who isn't an admin has to do, and that the code is the last one that was written down.
 
 #### Scenario: The only admin forgot the password
 - **WHEN** they write the code, their username and a new password twice
@@ -240,11 +268,20 @@ With the right recovery code, anyone SHALL be able to choose a new password for 
 - **THEN** the answer is `wrong_recovery_code`, whatever the username is
 
 ### Requirement: Recovery code shown once
-A recovery code SHALL be random, SHALL have 12 characters in groups of four without the ones that are easily confused, and SHALL be shown only when it is created, with the admin's username. It SHALL stay on screen until someone confirms having written it down.
+A recovery code SHALL be random, SHALL have 12 characters in groups of four without the ones that are easily confused, and SHALL be shown only when it is created, with the admin's username. It SHALL stay on screen until someone confirms having written it down. When it takes the place of another one, it SHALL say that it is new and that the earlier one no longer works.
 
 #### Scenario: Written down
 - **WHEN** a new code is on screen
 - **THEN** it closes only with *Ya lo anoté*, not with Esc or a click outside
+
+#### Scenario: Takes the place of another
+- **GIVEN** an admin has a code on paper
+- **WHEN** they use it, or ask for another one in *Ajustes*
+- **THEN** the title is *Nuevo código de recuperación*, and it says to cross out the earlier one
+
+#### Scenario: First code
+- **WHEN** the setup of a new installation ends
+- **THEN** the title is *Código de recuperación*, and nothing is said about an earlier one
 
 #### Scenario: Window closed before writing it down
 - **GIVEN** the window was closed with the code on screen
@@ -278,7 +315,7 @@ Passwords, recovery codes and session keys SHALL be stored so that they can't be
 - **THEN** the response is 400 with code `bad_request`, and the number is neither in it nor in the log
 
 ### Requirement: Problems before the login
-While the server or the database can't be reached, the login and the setup SHALL say in Spanish what is happening and what to do, as *Estado del sistema* does, and SHALL go on by themselves when it is solved.
+While the server or the database can't be reached, the login, the recovery and the setup SHALL say in Spanish which of the two it is, what is happening and what to do, with the words of *Estado del sistema*, and SHALL go on by themselves when it is solved. What only whoever looks after the PC can solve SHALL say to tell them.
 
 #### Scenario: Server stopped
 - **GIVEN** the server is stopped
@@ -289,3 +326,8 @@ While the server or the database can't be reached, the login and the setup SHALL
 - **GIVEN** a username is written in the login
 - **WHEN** the database stops and returns
 - **THEN** the warning appears and goes away, and the username is still written
+
+#### Scenario: Only the question about the setup fails
+- **GIVEN** the server and the database answer
+- **WHEN** the application can't find out whether the setup is needed
+- **THEN** it asks again by itself every few seconds, and shows the setup or the login when it knows

@@ -29,9 +29,10 @@ export function Field({ label, problem, onWrite, ...input }: FieldProps) {
   )
 }
 
+/** Closer to its field than to the next one. */
 export function FieldProblem({ id, children }: { id?: string; children: string }) {
   return (
-    <p id={id} role="alert" className="text-sm text-destructive-text">
+    <p id={id} role="alert" className="-mt-1 text-sm text-destructive-text">
       {children}
     </p>
   )

@@ -43,13 +43,9 @@
   }
 
   .dialog-glass {
-    border-color: rgba(255, 255, 255, 0.75);
-    background:
-      linear-gradient(160deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 45%), rgba(255, 255, 255, 0.55);
-    box-shadow:
-      var(--shadow-lg),
-      inset 0 1px 0 #ffffff,
-      inset 0 -1px 0 rgba(255, 255, 255, 0.5);
+    border-color: var(--glass-border);
+    background: linear-gradient(160deg, var(--glass-shine), transparent 45%), var(--glass);
+    box-shadow: var(--shadow-lg), var(--shadow-glass);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
     backdrop-filter: blur(20px) saturate(180%);
   }
@@ -60,6 +56,13 @@
 
   .dialog-glass[data-state='closed'] {
     animation: close-dialog 200ms ease-in forwards;
+  }
+
+  /* In narrower windows the widest dialog can be over the menu. */
+  @media (max-width: 1199px) {
+    .dialog-glass {
+      --glass: var(--glass-over-menu);
+    }
   }
 
   @media (prefers-reduced-transparency: reduce) {

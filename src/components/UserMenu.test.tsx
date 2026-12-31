@@ -88,6 +88,33 @@ it.each([
   expect(field('Contraseña nueva')).toHaveValue('otra clave')
 })
 
+it('sends nothing during the 30 seconds after too many wrong passwords', async () => {
+  const { server, user } = await openChange()
+  server.fails(PASSWORD, 429, 'too_many_attempts')
+  await fillIn(user, ['incorrecta', 'otra clave', 'otra clave'])
+  const confirm = () => dialog().getByRole('button', { name: 'Cambiar contraseña' })
+  const waiting = 'Demasiados intentos. Espera 30 segundos e intenta de nuevo.'
+  await user.type(field('Contraseña actual'), 'x')
+  expect(dialog().getByText(waiting)).toBeInTheDocument()
+  expect(confirm()).toBeDisabled()
+  await wait(30_000)
+  expect(dialog().queryByText(waiting)).not.toBeInTheDocument()
+  expect(confirm()).toBeEnabled()
+})
+
+it('says that the password changed even if the dialog was closed meanwhile', async () => {
+  const { server, user } = await openChange()
+  let answer: (response: { status: number; body: unknown }) => void = () => {}
+  server.handles(PASSWORD, () => new Promise((resolve) => (answer = resolve)))
+  await fillIn(user, ['una clave', 'otra clave', 'otra clave'])
+  await user.click(dialog().getByRole('button', { name: 'Cancelar' }))
+  await wait(300)
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  answer({ status: 200, body: ana() })
+  await answered()
+  expect(screen.getByText('Tu contraseña se cambió.')).toBeInTheDocument()
+})
+
 it.each([true, false])('logs out when the server answers: %s', async (answers) => {
   const { server, user } = await openConnectedApp()
   await user.click(section('Terminales'))

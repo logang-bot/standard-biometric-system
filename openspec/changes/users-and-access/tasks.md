@@ -95,6 +95,16 @@ Groups 1 to 7 don't need the drawings, so the server can be built while the scre
 - [x] 14.4 Add to docs/pending-checks.md the checks on Windows: the setup, the login, the 15 minutes with the PC asleep, and the guide for a lost password; verify they can be followed without reading this change
 - [x] 14.5 Run `npm test` and `openspec validate users-and-access --strict`; verify both pass
 
+## 15. What the audit of the access screens found (`access-control`, `first-time-setup`)
+
+- [x] 15.1 Say the wait of 30 seconds only while it lasts, and in *Cambiar contraseña* and *Crear otro código* too; verify with UI tests: the text goes away by itself in the four places, and nothing is sent meanwhile
+- [x] 15.2 Take the focus to the first error each time a form is sent with one; verify with UI tests: one of two corrected, sent again with nothing changed, and not while writing
+- [x] 15.3 Make the login check empty fields, keep the password when it wasn't refused, say why the session closed only once, and keep the username and the wait after visiting the recovery; verify with UI tests of each one
+- [x] 15.4 Say that a recovery code replaces another, and which paper to look for; verify with UI tests: after the setup, after the recovery and from *Ajustes*
+- [x] 15.5 Say that the password changed even if its dialog was closed, return the focus to the same field of the setup after a cut, ask again whether the setup is needed, and show the title of what is wrong with the server; verify with UI tests of each one
+- [x] 15.6 Send a form only once while the server answers, even if someone goes on writing; verify with a UI test
+- [x] 15.7 Bring the drawings and the design system up to date: spacing of the card, distance of an error, edge of an outlined button, and thicker glass over the menu; verify that `src/theme.test.ts` checks text on glass, and by looking at each state at 1100 × 720, 720 × 480 and 1366 × 768
+
 ## Workflow follow-up
 
 - When archiving, set F2 and F3 to **Built** in docs/design.md §3, and take away the limit on real employee data, which was only until this milestone. The one about backups stays.

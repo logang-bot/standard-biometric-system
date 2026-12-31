@@ -23,7 +23,7 @@ It is the code of 12 characters that was written down after the setup, such as `
 
 1. In the login, press *Olvidé mi contraseña*.
 2. Write the code, the admin's username and a new password twice.
-3. **Write down the new code that appears.** The one you used no longer works.
+3. **Write down the new code that appears, and cross out the one you used.** It no longer works.
 
 After 5 wrong codes in a row, wait 30 seconds.
 

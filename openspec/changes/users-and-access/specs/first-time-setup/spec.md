@@ -35,6 +35,21 @@ The setup SHALL ask for the company's name, and for the name, username and passw
 - **WHEN** they confirm with the company's name empty and a password of 5 characters
 - **THEN** nothing is saved, both fields say what is wrong, and what was written stays
 
+#### Scenario: Confirmed again with something still wrong
+- **GIVEN** two fields say what is wrong
+- **WHEN** someone corrects one and confirms again
+- **THEN** nothing is saved, and the focus goes to the other one
+
+#### Scenario: Writing while it is being saved
+- **GIVEN** the setup was confirmed and the server hasn't answered yet
+- **WHEN** someone goes on writing in a field and confirms again
+- **THEN** it isn't sent a second time
+
+#### Scenario: Connection lost while writing
+- **GIVEN** someone is writing the password
+- **WHEN** the server or the database stops, and returns
+- **THEN** what was written is still there and the focus is on the password, so that the rest of it isn't written in another field
+
 #### Scenario: Fails halfway
 - **WHEN** the database fails while the setup is being saved
 - **THEN** there is neither a company's name nor an admin, the application says that it couldn't be saved, and what was written stays

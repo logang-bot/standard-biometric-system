@@ -1,11 +1,6 @@
 import { Message } from '@/components/Message'
 import { es } from '@/strings/es'
-import type { Problem } from './useSave'
-
-export const MUST_WAIT = 'too_many_attempts'
-
-/** The server refuses everything meanwhile, so nothing is sent. */
-export const WAIT_MS = 30_000
+import { MUST_WAIT, type Problem } from './useSave'
 
 /** What went wrong with the whole form, right above its buttons. */
 export function FormProblem({ problem, failed }: { problem: Problem; failed: string }) {

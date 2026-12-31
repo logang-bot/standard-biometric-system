@@ -206,11 +206,13 @@ ConnectionProvider        the only connection. Now also adds the key to each req
 - **`AppData` exists only while there is a session.** When it ends, everything loaded goes with it, so the next user can't see a moment of the previous one.
 - **The key is only in the memory of `SessionFeed`.** Reloading the page asks for the login. Nothing goes to `localStorage` or to Tauri.
 - **Data is loaded when its part of the page opens, and again with `session.started`, not with `hello`.** The session can start in the channel before the application is on screen, for example while the recovery code is. The rest of `serverReload.ts` stays.
-- **The recovery code is kept apart from the session**, so it stays on screen even if the session ends. The same full screen is used after the setup, the recovery and *Crear otro código*, and in the last case *Ya lo anoté* returns to *Ajustes*.
-- **Before the first answer of the server** the page can't know whether to show the setup or the login. It shows a card with only the warning of *Estado del sistema*.
+- **The recovery code is kept apart from the session**, so it stays on screen even if the session ends. The same full screen is used after the setup, the recovery and *Crear otro código*, and in the last case *Ya lo anoté* returns to *Ajustes*. After the last two it says that it replaces another. After a setup that follows losing every admin it doesn't, because the server doesn't tell the page: the guide does.
+- **Before the first answer of the server** the page can't know whether to show the setup or the login. It shows a card with only the warning of *Estado del sistema*. If only that question fails, the card asks it again every 5 seconds.
 - **Going back to the section** after 15 minutes: `SessionFeed` remembers who it was and where. Someone else gets *Marcaciones*.
 - **`useIdle`** compares the time of the last click, key or scroll with now, every 10 seconds and before counting a new one. Counting first would let the click that wakes the PC keep the session.
-- **Forms** share `Field`, `PasswordFields` and the way `ApproveDialog` already treats errors: those of a field below it, and the rest above the buttons.
+- **Forms** share `Field`, `PasswordFields` and the way `ApproveDialog` already treats errors: those of a field below it, and the rest above the buttons. Each time that one is sent with something wrong, the focus goes to the first field with an error.
+- **The wait of 30 seconds is in `useSave`**, so every form that can be told to wait does it in the same way. The one of the login, and what was written in it, are kept by `LoginScreen`, so that they survive a visit to the recovery.
+- **Closing a dialog doesn't stop what was sent.** *Cancelar* stays enabled while it saves, because a request has no time limit and nobody should be trapped. In *Cambiar contraseña* the notice appears even if the dialog was closed, since nothing else on screen would show it. In the rest, the list does.
 - **Three roles are chosen with radio buttons**, each with a line that says what it allows. A list would hide those lines.
 
 ### 11. Tests

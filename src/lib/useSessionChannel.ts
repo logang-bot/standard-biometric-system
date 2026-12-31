@@ -36,7 +36,7 @@ function sendKey({ client, session }: Connection): void {
 
 /** Without a database it can't be known, and it is asked again when the
  *  database returns. */
-function askForSetup({ api, session }: Connection): void {
+export function askForSetup({ api, session }: Pick<Connection, 'api' | 'session'>): void {
   if (session.key) return
   const learn = ({ needed }: { needed: boolean }) => session.key || session.learnSetup(needed)
   api.get<{ needed: boolean }>('/api/setup').then(learn, () => {})

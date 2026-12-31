@@ -54,14 +54,15 @@ shadows: sm 0 1px 2px rgba(16,32,42,.05); md 0 4px 12px rgba(16,32,42,.07); lg 0
   | Needs someone to act | `--destructive-text` | `--destructive` |
   | Not known | `--muted-foreground` | `--input` |
 
-- Text has a contrast of at least 4.5:1, and shapes 3:1. `src/theme.test.ts` checks it.
+- Text has a contrast of at least 4.5:1, and shapes 3:1. `src/theme.test.ts` checks it, also for text on glass.
+- The edge of a field and of an outlined button is `--input`. `--border` is for lines around cards and for a button that is off.
 - The usual case stays quiet: *Aprobado* is grey, and only *Pendiente* is amber. `--accent`, the soft teal, is only for a punch that has just arrived and for the role that is chosen.
 - Focus is a solid 3px `--ring`. Inside the menu it is `--menu-mark`, because the ring can't be seen on a dark surface.
 - The title of a page, the count of the day and the recovery code are 32px. Nothing else is that big.
 - A link to another screen is `--primary`, in 600 and underlined. What does something is a button.
 - Body text is 16px. 14px is only for secondary data, such as a version, and for the error below a field, so that it also fits below a narrow one.
 - Weights: 400 for text, 600 for labels, 700 for headings. Never below 400.
-- Distances: 24 inside a card, 32 around a page and between its groups.
+- Distances: 24 inside a card, 32 around a page and between its groups. In a form, 16 between fields, 8 from a label to its field, and 4 from a field to its error, so that it is clear whose it is.
 - A form has one column. In a wide one, two short fields that belong together go side by side, such as a password and its repetition.
 - A choice that needs explaining, such as a role, is made with radio buttons, each with its line. None is chosen beforehand.
 
@@ -71,7 +72,7 @@ A header with the name and the state of the server, a menu at the left, and the 
 
 At the right of the header, the name and the role of who is logged in open a menu. A long name is cut before anything else is.
 
-**Before the menu** there is one white card in the middle, under the header: the setup, the login, the passwords and the recovery code. It is 440px wide, or 600 with pairs of fields or a lot to read. Its main button takes the whole width.
+**Before the menu** there is one white card in the middle, under the header: the setup, the login, the passwords and the recovery code. It is 440px wide, or 600 with pairs of fields or a lot to read. Its main button takes the whole width. In the narrow one there are 24px below the title and above that button. The wide one keeps 16, so that the setup fits with all its errors in the window as it opens, of 1100 × 720.
 
 A dialog is 512px wide, or 640 with many fields. One that doesn't fit in the window scrolls inside.
 
@@ -94,3 +95,4 @@ Short, and only to show a change. It is all in `src/motion.css`.
 
 - With reduced motion on, nothing moves.
 - **A dialog is glass, and the page behind it is blurred itself.** A blur of the glass alone isn't drawn without graphics acceleration, and then the dialog can't be read. With reduced transparency it is solid.
+- **In a window under 1200px the glass is thicker**, `--glass-over-menu`, because there a dialog can be over the dark menu and its text couldn't be read.

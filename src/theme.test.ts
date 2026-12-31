@@ -3,14 +3,29 @@ import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 
 const css = readFileSync('src/index.css', 'utf8')
-const colors = new Map([...css.matchAll(/--([\w-]+): (#[0-9a-f]{6});/g)].map(([, name, value]) => [name!, value!]))
+const motion = readFileSync('src/motion.css', 'utf8')
+const colors = new Map([...css.matchAll(/--([\w-]+): (#[0-9a-f]{6}|rgba\([^)]+\));/g)].map(([, name, value]) => [name!, value!]))
+
+/** Red, green, blue and opacity. */
+function channels(name: string): number[] {
+  const value = colors.get(name)
+  if (!value) throw new Error(`${name} is not a colour of the theme`)
+  if (value.startsWith('rgba')) return value.match(/[\d.]+/g)!.map(Number)
+  return [...[1, 3, 5].map((start) => parseInt(value.slice(start, start + 2), 16)), 1]
+}
+
+/** What is seen of some surfaces, each one over the one before. */
+function painted(names: string): number[] {
+  return names.split(' over ').reverse().map(channels).reduce((below, above) => {
+    const opacity = above[3]!
+    return below.map((channel, index) => above[index]! * opacity + channel * (1 - opacity))
+  })
+}
 
 /** WCAG relative luminance. */
-function luminance(name: string): number {
-  const hex = colors.get(name)
-  if (!hex) throw new Error(`${name} is not a colour of the theme`)
-  const [red, green, blue] = [1, 3, 5].map((start) => {
-    const share = parseInt(hex.slice(start, start + 2), 16) / 255
+function luminance(names: string): number {
+  const [red, green, blue] = painted(names).map((channel) => {
+    const share = channel / 255
     return share <= 0.04045 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4
   })
   return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue!
@@ -54,6 +69,20 @@ it.each(PAIRS)('the text %s can be read on %s', (text, surface) => {
   expect(contrast(text, surface)).toBeGreaterThanOrEqual(4.5)
 })
 
+it.each(['foreground', 'muted-foreground', 'destructive-text'])('the text %s can be read on a dialog', (text) => {
+  expect(contrast(text, 'glass over overlay over background')).toBeGreaterThanOrEqual(4.5)
+  expect(contrast(text, 'glass-over-menu over overlay over menu')).toBeGreaterThanOrEqual(4.5)
+})
+
+/** The widest dialog is 640px, and the open menu 240. */
+it('a dialog is thicker in the windows where it can be over the menu', () => {
+  expect(motion).toMatch(/@media \(max-width: 1199px\) \{\s*\.dialog-glass \{\s*--glass: var\(--glass-over-menu\);/)
+})
+
+it('no colour is written outside index.css', () => {
+  expect(motion).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i)
+})
+
 it('the mark and the focus of the menu can be seen', () => {
   for (const surface of ['menu', 'menu-open']) expect(contrast('menu-mark', surface)).toBeGreaterThanOrEqual(3)
 })
@@ -68,7 +97,6 @@ it('nothing moves when the system asks for reduced motion', () => {
 })
 
 it('a dialog is solid, and the page behind it sharp, when the system asks for less transparency', () => {
-  const motion = readFileSync('src/motion.css', 'utf8')
   const rule = motion.slice(motion.indexOf('@media (prefers-reduced-transparency: reduce)'), motion.indexOf('@keyframes'))
   expect(rule).toMatch(/\.dialog-glass \{\s*background: var\(--popover\);/)
   expect(rule).toMatch(/[^-]backdrop-filter: none;/)

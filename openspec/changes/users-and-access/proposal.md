@@ -40,7 +40,7 @@ They are designed in the project in Claude, canvas [Asistencia screens](https://
 | Screen | On screen | States |
 |---|---|---|
 | **First-time setup** | *Configuración inicial* | normal, field errors, could not save, no database |
-| **Recovery code** | *Código de recuperación* | normal |
+| **Recovery code** | *Código de recuperación* | normal, replaces another |
 | **Login** | *Iniciar sesión* | normal, wrong username or password, wait 30 seconds, closed by inactivity, session ended, no server or database |
 | **Choose password** | *Elige tu contraseña* | normal, field errors, could not save |
 | **Forgot password** | *Olvidé mi contraseña* | normal, wrong code, not an active admin, wait 30 seconds, field errors |

@@ -18,7 +18,7 @@ export function AnotherCodeDialog({ onCancel }: { onCancel: () => void }) {
     send: ({ password }) =>
       api
         .post<{ recoveryCode: string }>('/api/recovery-code', { currentPassword: password })
-        .then(({ recoveryCode }) => session.showCode(recoveryCode)),
+        .then(({ recoveryCode }) => session.showCode(recoveryCode, true)),
     explain: (code) => (code === 'wrong_password' ? { password: es.errors.wrong_password } : {}),
   })
   return (
@@ -32,6 +32,7 @@ export function AnotherCodeDialog({ onCancel }: { onCancel: () => void }) {
       <DialogButtons
         texts={{ confirm: TEXTS.action, saving: TEXTS.saving }}
         isSaving={confirmation.isSaving}
+        disabled={confirmation.isWaiting}
         onCancel={onCancel}
       />
     </Form>

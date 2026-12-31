@@ -7,7 +7,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        outline: "bg-card text-card-foreground hover:bg-secondary",
+        outline: "border-input bg-card text-card-foreground hover:bg-secondary",
         plain: "border-transparent bg-transparent hover:bg-secondary",
         primary: "border-primary bg-primary text-primary-foreground hover:bg-primary-hover",
         destructive:

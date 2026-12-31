@@ -3,8 +3,121 @@ export const es = {
   appName: 'Asistencia',
   version: (version: string) => `Versión ${version}`,
 
+  sections: {
+    label: 'Secciones',
+    punches: 'Marcaciones',
+    terminals: 'Terminales',
+    system: 'Estado del sistema',
+    withPending: (section: string, count: number) =>
+      count === 1 ? `${section}, 1 pendiente` : `${section}, ${count} pendientes`,
+  },
+
+  retry: 'Reintentar',
+
+  punches: {
+    today: 'Hoy',
+    tableOfToday: 'Marcaciones de hoy',
+    tableOf: (date: string) => `Marcaciones del ${date}`,
+    unit: (count: number) => (count === 1 ? 'marcación' : 'marcaciones'),
+    count: (count: number) => (count === 1 ? '1 marcación' : `${count} marcaciones`),
+    columns: {
+      time: 'Hora',
+      employee: 'N.º de empleado',
+      kind: 'Tipo',
+      method: 'Método',
+      terminal: 'Terminal',
+    },
+    isNew: 'Nueva',
+    kinds: {
+      entry: 'Entrada',
+      exit: 'Salida',
+      break_out: 'Salida a descanso',
+      break_in: 'Regreso de descanso',
+      overtime_in: 'Entrada extra',
+      overtime_out: 'Salida extra',
+      other: 'Otro',
+    },
+    methods: {
+      password: 'Contraseña',
+      fingerprint: 'Huella',
+      card: 'Tarjeta',
+      face: 'Rostro',
+      other: 'Otro',
+    },
+    earlier: 'Ver marcaciones anteriores',
+    bringingEarlier: 'Cargando…',
+    noEarlier: 'No hay marcaciones anteriores.',
+    loading: 'Cargando marcaciones…',
+    noneToday: 'Todavía no hay marcaciones hoy',
+    noneTodayHelp: 'Aparecen aquí apenas alguien marca en el terminal.',
+    loadFailed: {
+      title: 'No se pudieron cargar las marcaciones',
+      help: 'No se perdió ninguna. Intenta de nuevo en unos segundos.',
+    },
+    outOfDate: {
+      title: 'Puede que falten las marcaciones más recientes',
+      help: 'No hay conexión con el servidor. La lista se actualiza sola cuando vuelva.',
+    },
+    waiting: {
+      title: (count: number) => (count === 1 ? 'Hay un terminal pendiente' : `Hay ${count} terminales pendientes`),
+      help: (count: number) =>
+        count === 1
+          ? 'Sus marcaciones no se guardan hasta que lo apruebes.'
+          : 'Sus marcaciones no se guardan hasta que los apruebes.',
+      action: 'Ver terminales',
+    },
+  },
+
+  terminals: {
+    columns: {
+      name: 'Nombre',
+      serialNumber: 'Número de serie',
+      status: 'Estado',
+      lastContact: 'Último contacto',
+      actions: 'Acciones',
+    },
+    unnamed: 'Sin nombre',
+    statuses: { pending: 'Pendiente', approved: 'Aprobado', blocked: 'Bloqueado' },
+    connected: 'Conectado',
+    unknown: 'Desconocido',
+    disconnectedSince: (moment: string) => `Sin conexión desde ${moment}`,
+    missingPunches: 'Sus marcaciones faltarán hasta que se conecte.',
+    lastContact: (when: string) => `Último contacto ${when}`,
+    loading: 'Cargando terminales…',
+    none: 'Todavía no hay ningún terminal',
+    howToConnect: {
+      before: 'En el terminal, abre la configuración del servidor (ADMS) y escribe la dirección de esta PC y el puerto ',
+      port: '8081',
+      after: '.',
+      thenApprove: ' Aparecerá aquí para que lo apruebes.',
+    },
+    loadFailed: {
+      title: 'No se pudieron cargar los terminales',
+      help: 'Intenta de nuevo en unos segundos.',
+    },
+    cancel: 'Cancelar',
+    approve: {
+      action: 'Aprobar',
+      actionOn: (terminal: string) => `Aprobar ${terminal}`,
+      title: 'Aprobar terminal',
+      help: 'Compara este número de serie con la etiqueta del equipo. Apruébalo solo si son iguales.',
+      name: 'Nombre del terminal',
+      example: 'Entrada principal',
+      saving: 'Aprobando…',
+      failed: 'No se pudo aprobar el terminal. Intenta de nuevo en unos segundos.',
+    },
+    block: {
+      action: 'Bloquear',
+      actionOn: (terminal: string) => `Bloquear ${terminal}`,
+      title: (terminal: string) => `¿Bloquear «${terminal}»?`,
+      help: 'Se rechazará todo lo que envíe desde ahora. Las marcaciones que ya envió se conservan, y puedes aprobarlo de nuevo más adelante.',
+      confirm: 'Bloquear terminal',
+      saving: 'Bloqueando…',
+      failed: 'No se pudo bloquear el terminal. Intenta de nuevo en unos segundos.',
+    },
+  },
+
   status: {
-    title: 'Estado del sistema',
     server: 'Servidor',
     database: 'Base de datos',
   },
@@ -43,6 +156,18 @@ export const es = {
       text: 'No se pudo actualizar',
       help: 'La actualización de la base de datos falló y se deshizo. Avisa a soporte: el detalle está en el registro del servidor.',
     },
+  },
+
+  dates: {
+    date: (weekday: string, day: string, month: string) => `${weekday} ${day} de ${month}`,
+    withYear: (date: string, year: string) => `${date} de ${year}`,
+    time: (time: string) => `las ${time}`,
+    atTime: (time: string) => `a las ${time}`,
+    dateAndTime: (date: string, time: string) => `el ${date} a las ${time}`,
+    secondsAgo: (seconds: number) => `hace ${seconds} s`,
+    minutesAgo: (minutes: number) => `hace ${minutes} min`,
+    hoursAgo: (hours: number) => `hace ${hours} h`,
+    daysAgo: (days: number) => (days === 1 ? 'hace 1 día' : `hace ${days} días`),
   },
 
   settingsError: {

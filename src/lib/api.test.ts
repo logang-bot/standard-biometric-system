@@ -32,3 +32,18 @@ it('has its own text when the server cannot be reached', async () => {
   vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Failed to fetch')))
   await expect(textAfterFailing()).resolves.toBe(es.errors.network)
 })
+
+it('sends what is going to change as JSON, and returns the answer', async () => {
+  const fetch = serverAnswers(200, '{"id":1}')
+  await expect(api.post('/api/terminals/1/approve', { name: 'Entrada' })).resolves.toEqual({ id: 1 })
+  expect(fetch).toHaveBeenCalledWith('http://127.0.0.1:8080/api/terminals/1/approve', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: '{"name":"Entrada"}',
+  })
+})
+
+it('a change that fails has the code of the server', async () => {
+  serverAnswers(409, '{"error":{"code":"name_taken","message":"taken"}}')
+  await expect(api.post('/api/terminals/1/block')).rejects.toMatchObject({ code: 'name_taken', status: 409 })
+})

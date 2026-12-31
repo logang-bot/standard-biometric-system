@@ -17,15 +17,14 @@ const RESULTS = {
 /** Behaves like a terminal until someone stops it. */
 async function run({ serial, every, days, repeat }) {
   const terminal = new SimulatedTerminal({ address: ADDRESS, serial, repeat })
-  punchesOfDaysBefore(days, new Date()).forEach((line) => terminal.punch(line))
-  let nextPunch = Date.now()
+  for (const line of punchesOfDaysBefore(days, new Date())) terminal.punch(line)
+  let nextPunch = 0
   for (let last; ; ) {
     last = await contact(terminal, { serial, last })
     await sleep(waitAfter(last, terminal, nextPunch))
-    if (terminal.isApproved && Date.now() >= nextPunch) {
-      terminal.punch(punchAt(new Date()))
-      nextPunch = Date.now() + every * 1000
-    }
+    if (!terminal.isApproved || Date.now() < nextPunch) continue
+    terminal.punch(punchAt(new Date()))
+    nextPunch = Date.now() + every * 1000
   }
 }
 

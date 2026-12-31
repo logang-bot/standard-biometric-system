@@ -18,7 +18,7 @@ export function StatusRow({ icon: Icon, name, tone, state, detail }: StatusRowPr
       <span className="font-semibold">{name}</span>
       <StateText tone={tone}>{state.text}</StateText>
       {detail && <span className="text-sm text-muted-foreground">{detail}</span>}
-      {state.help && <p className="measure col-span-2 col-start-3 leading-relaxed">{state.help}</p>}
+      {state.help && <p className="measure col-span-2 col-start-3">{state.help}</p>}
     </li>
   )
 }

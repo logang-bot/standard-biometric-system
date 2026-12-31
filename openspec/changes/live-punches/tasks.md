@@ -57,25 +57,25 @@ Groups 1 to 7 don't need the drawings, so the server can be built while the scre
 
 ## 9. Base of the page (`desktop-shell`, `localization`)
 
-- [ ] 9.1 Read the live design system, and bring `DESIGN.md` and then `src/index.css` up to date with it; verify that `src/theme.test.ts` checks the contrast of the new colours
-- [ ] 9.2 Add `dates.ts` and `useNow.ts`; verify with UI tests each example of the `localization` spec, with the PC in UTC and in Bolivia
-- [ ] 9.3 Add `post` to `api.ts`, and the texts of the new codes, kinds and methods to `es.ts`; verify with the test that compares them with `shared/server-codes.json`
-- [ ] 9.4 Add `AppData`, with the health and the terminals for every section; verify with UI tests that *Estado del sistema* is right when it is opened late, that `terminal.changed` updates one terminal, and that everything loads again after reconnecting
-- [ ] 9.5 Build the navigation as drawn, with the number of pending terminals; verify with UI tests: opens in *Marcaciones*, changes with the keyboard, marks the open one, and the number appears and goes away. Verify by hand at 1100 × 720 and at 720 × 480
-- [ ] 9.6 Add the motion of decision 9 to `src/motion.css`; verify with UI tests that only a new punch's row moves on an update, and that with reduced motion or reduced transparency there is no movement and no glass
+- [x] 9.1 Read the live design system, and bring `DESIGN.md` and then `src/index.css` up to date with it; verify that `src/theme.test.ts` checks the contrast of the new colours
+- [x] 9.2 Add `dates.ts` and `useNow.ts`; verify with UI tests each example of the `localization` spec, with the PC in UTC and in Bolivia
+- [x] 9.3 Add `post` to `api.ts`, and the texts of the new codes, kinds and methods to `es.ts`; verify with the test that compares them with `shared/server-codes.json`
+- [x] 9.4 Add `AppData`, with the health and the terminals for every section; verify with UI tests that *Estado del sistema* is right when it is opened late, that `terminal.changed` updates one terminal, and that everything loads again after reconnecting
+- [x] 9.5 Build the navigation as drawn, with the number of pending terminals; verify with UI tests: opens in *Marcaciones*, changes with the keyboard, marks the open one, and the number appears and goes away. Verify by hand at 1100 × 720 and at 720 × 480
+- [x] 9.6 Add the motion of decision 9 to `src/motion.css`; verify with UI tests that only a new punch's row moves on an update, and that with reduced motion or reduced transparency there is no movement and no glass
 
 ## 10. Terminals, Approve terminal and Block terminal (`terminals`)
 
-- [ ] 10.1 Build the section with its states; verify with UI tests: loading, empty, pending, connected, disconnected today and on another day, blocked, could not load and try again, and a new one that appears by itself
-- [ ] 10.2 Build the dialog to approve; verify with UI tests: shows the serial number, name missing, name used, state already changed, could not save, and that the focus returns when it closes
-- [ ] 10.3 Build the dialog to block; verify with UI tests: confirm, cancel, and could not save
+- [x] 10.1 Build the section with its states; verify with UI tests: loading, empty, pending, connected, disconnected today and on another day, blocked, could not load and try again, and a new one that appears by itself
+- [x] 10.2 Build the dialog to approve; verify with UI tests: shows the serial number, name missing, name used, state already changed, could not save, and that the focus returns when it closes
+- [x] 10.3 Build the dialog to block; verify with UI tests: confirm, cancel, and could not save
 
 ## 11. Punches (`punches`)
 
-- [ ] 11.1 Add `punches.ts` and `usePunches.ts`; verify with UI tests: only the days in the event are asked for again, many events make few requests, an older answer doesn't replace a newer one, and the day changes at midnight
-- [ ] 11.2 Build the list, with the state of each terminal; verify with UI tests: order and count, *Nueva* appears and goes away, none is new when opening, *Otro* for unknown codes, and two terminals with different states
-- [ ] 11.3 Bring earlier punches one day at a time; verify with UI tests: the day before with punches, and no more
-- [ ] 11.4 Build the states without a list and with problems; verify with UI tests: no terminal, waiting for approval and its link, nobody yet, first load failed, and the warning that appears when the server stops and goes away when it returns
+- [x] 11.1 Add `punches.ts` and `usePunches.ts`; verify with UI tests: only the days in the event are asked for again, many events make few requests, an older answer doesn't replace a newer one, and the day changes at midnight
+- [x] 11.2 Build the list, with the state of each terminal; verify with UI tests: order and count, *Nueva* appears and goes away, none is new when opening, *Otro* for unknown codes, and two terminals with different states
+- [x] 11.3 Bring earlier punches one day at a time; verify with UI tests: the day before with punches, and no more
+- [x] 11.4 Build the states without a list and with problems; verify with UI tests: no terminal, waiting for approval and its link, nobody yet, first load failed, and the warning that appears when the server stops and goes away when it returns
 
 ## 12. Final check
 

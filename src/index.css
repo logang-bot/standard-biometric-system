@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./motion.css";
 
 @theme {
   --font-sans: 'Inter Variable', system-ui, sans-serif;
@@ -7,28 +8,52 @@
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
+
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 1.25;
+
+  --ease-spring: cubic-bezier(0.3, 1.25, 0.5, 1);
 }
 
 @theme inline {
   --shadow-*: initial;
   --shadow-sm: var(--shadow-sm);
+  --shadow-lg: var(--shadow-lg);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-overlay: var(--overlay);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-destructive-text: var(--destructive-text);
   --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
   --color-warning-text: var(--warning-text);
   --color-success: var(--success);
   --color-success-text: var(--success-text);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-menu: var(--menu);
+  --color-menu-hover: var(--menu-hover);
+  --color-menu-open: var(--menu-open);
+  --color-menu-foreground: var(--menu-foreground);
+  --color-menu-open-foreground: var(--menu-open-foreground);
+  --color-menu-mark: var(--menu-mark);
+  --color-table-head: var(--table-head);
+  --color-table-head-foreground: var(--table-head-foreground);
+  --color-table-border: var(--table-border);
 }
 
 :root {
@@ -38,20 +63,39 @@
   --foreground: #16202a;
   --card: #ffffff;
   --card-foreground: #16202a;
+  --popover: #ffffff;
+  --overlay: rgba(16, 32, 42, 0.24);
   --primary: #0d6e66;
+  --primary-hover: #0a5953;
+  --primary-foreground: #ffffff;
+  --secondary: #eef1f4;
+  --accent: #dcefec;
+  --accent-foreground: #0a5f58;
   --muted: #edf0f3;
   --muted-foreground: #556371;
   --destructive: #c4302b;
+  --destructive-foreground: #ffffff;
   --destructive-text: #b02a25;
   --warning: #c27a00;
+  --warning-soft: #fff3d6;
   --warning-text: #7a4b00;
   --success: #1f9d57;
   --success-text: #11623c;
   --border: #dde3e8;
   --input: #84919d;
   --ring: #0d6e66;
+  --menu: #1f2a35;
+  --menu-hover: #2b3845;
+  --menu-open: #3a4856;
+  --menu-foreground: #d5dce2;
+  --menu-open-foreground: #ffffff;
+  --menu-mark: #5cc4b8;
+  --table-head: #e8ecf0;
+  --table-head-foreground: #3f4c59;
+  --table-border: #d5dce2;
 
   --shadow-sm: 0 1px 2px rgba(16, 32, 42, 0.05);
+  --shadow-lg: 0 16px 40px rgba(16, 32, 42, 0.18);
 }
 
 @layer base {
@@ -61,6 +105,19 @@
   body {
     @apply bg-background text-foreground;
   }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* A small heading of a table. */
+@utility caps-label {
+  font-size: 0.75rem;
+  line-height: 1.3333;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
 /* Under 75 characters a line in Inter. */

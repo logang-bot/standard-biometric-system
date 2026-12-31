@@ -1,22 +1,20 @@
 import { Database, Server } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { DATABASE_TONES, SERVER_TONES, shownDatabaseState } from '@/lib/systemStatus'
-import { useHealth } from '@/lib/useHealth'
 import { es } from '@/strings/es'
+import { Page } from './Page'
 import { StatusRow } from './StatusRow'
+import { useAppData } from './useAppData'
 import { useConnection } from './useConnection'
 
 export function SystemStatus() {
   const { status } = useConnection()
-  const health = useHealth()
+  const { health } = useAppData()
   const database = shownDatabaseState(status, health)
   const version = status === 'open' && health ? es.version(health.version) : undefined
 
   return (
-    <section aria-labelledby="system-status" className="mx-auto w-full max-w-3xl px-6 py-8">
-      <h2 id="system-status" className="mb-4 text-2xl font-bold">
-        {es.status.title}
-      </h2>
+    <Page title={es.sections.system}>
       <Card>
         <CardContent role="status">
           <ul className="grid gap-6">
@@ -36,6 +34,6 @@ export function SystemStatus() {
           </ul>
         </CardContent>
       </Card>
-    </section>
+    </Page>
   )
 }
